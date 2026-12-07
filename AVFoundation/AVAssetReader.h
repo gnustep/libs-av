@@ -8,20 +8,39 @@
 #ifndef _AVAssetReader_h_GNUSTEP_INCLUDE
 #define _AVAssetReader_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 #import <AVFoundation/AVAsset.h>
+#import <AVFoundation/AVAssetReaderOutput.h>
 
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+typedef enum
+{
+  AVAssetReaderStatusUnknown, AVAssetReaderStatusReading,
+  AVAssetReaderStatusCompleted, AVAssetReaderStatusFailed,
+  AVAssetReaderStatusCancelled
+} AVAssetReaderStatus;
 
 @interface AVAssetReader : NSObject
+{
+  AVAsset *_asset;
+  NSMutableArray *_outputs;
+  NSError *_error;
+  AVAssetReaderStatus _status;
+  CMTimeRange _timeRange;
+}
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
 + (id) assetReaderWithAsset: (AVAsset *)asset error: (NSError **)error;
 - (id) initWithAsset: (AVAsset *)asset error: (NSError **)error;
-@end
+- (AVAsset *) asset;
+- (NSArray *) outputs;
+- (AVAssetReaderStatus) status;
+- (NSError *) error;
+- (CMTimeRange) timeRange;
+- (void) setTimeRange: (CMTimeRange)range;
+- (BOOL) canAddOutput: (AVAssetReaderOutput *)output;
+- (void) addOutput: (AVAssetReaderOutput *)output;
+- (BOOL) startReading;
+- (void) cancelReading;
 
-#endif
+@end
 
 #endif

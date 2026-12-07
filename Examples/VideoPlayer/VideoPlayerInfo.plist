@@ -1,0 +1,15 @@
+{
+  ApplicationName = VideoPlayer;
+  ApplicationDescription = "GNUstep Video player example";
+  ApplicationRelease = "0.1";
+  NSPrincipalClass = NSApplication;
+  NSRole = Application;
+  NSTypes = (
+    {
+      NSName = Video;
+      NSHumanReadableName = "Video file";
+      NSRole = Viewer;
+      NSUnixExtensions = (avi, m4v, mkv, mov, mp4, mpeg, mpg, ogv, webm);
+    }
+  );
+}

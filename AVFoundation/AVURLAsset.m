@@ -230,6 +230,11 @@ _commonKeyForFFmpegKey(const char *key)
                 {
                   mediaType = AVMediaTypeText;
                 }
+              else if (codecParameters->codec_type == AVMEDIA_TYPE_DATA
+                && codecParameters->codec_id == AV_CODEC_ID_TIMED_ID3)
+                {
+                  mediaType = AVMediaTypeMetadata;
+                }
 
               if (mediaType != nil)
                 {
@@ -303,7 +308,6 @@ _commonKeyForFFmpegKey(const char *key)
 
   ASSIGN(_tracks, tracks);
   ASSIGN(_metadata, metadata);
-  _duration = kCMTimeIndefinite;
 
   if ([_URL isFileURL]
     && [[NSFileManager defaultManager] fileExistsAtPath: [_URL path]

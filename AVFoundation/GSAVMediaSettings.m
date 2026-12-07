@@ -31,6 +31,9 @@ NSString * const GSAVVideoCodecFFV1 = @"ffv1";
 NSString * const GSAVAudioCodecKey = @"GSAVAudioCodec";
 NSString * const GSAVPixelFormatKey = @"GSAVPixelFormat";
 
+NSString * const GSAVFileTypeMPEGTS = @"org.gnustep.mpegts";
+NSString * const GSAVMetadataFormatKey = @"GSAVMetadataFormat";
+
 BOOL
 GSAVMediaBackendAvailable(void)
 {

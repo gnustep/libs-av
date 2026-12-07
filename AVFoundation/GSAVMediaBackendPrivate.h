@@ -17,6 +17,7 @@
 
 NSError *GSAVMediaError(NSString *message, int result);
 BOOL GSAVValidateTimeRange(CMTimeRange range);
+GSAVSampleBuffer *GSAVCreateID3Sample(NSData *data, CMTime time);
 
 @interface GSAVDecoder : NSObject
 {
@@ -47,6 +48,7 @@ BOOL GSAVValidateTimeRange(CMTimeRange range);
       mediaTypes: (NSArray *)mediaTypes settings: (NSArray *)settings
            error: (NSError **)error;
 - (void) setSessionStart: (CMTime)time;
+- (BOOL) canAcceptInput: (NSUInteger)index;
 - (BOOL) appendSample: (GSAVSampleBuffer *)sample input: (NSUInteger)index
                error: (NSError **)error;
 - (BOOL) finishWithError: (NSError **)error;

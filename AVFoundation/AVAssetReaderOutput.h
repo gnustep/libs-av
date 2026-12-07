@@ -8,17 +8,23 @@
 #ifndef _AVAssetReaderOutput_h_GNUSTEP_INCLUDE
 #define _AVAssetReaderOutput_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/GSAVSampleBuffer.h>
 
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVAssetReader;
 
 @interface AVAssetReaderOutput : NSObject
+{
+  AVAssetReader *_reader;
+  id _decoder;
+  BOOL _alwaysCopiesSampleData;
+}
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
+- (NSString *) mediaType;
+- (BOOL) alwaysCopiesSampleData;
+- (void) setAlwaysCopiesSampleData: (BOOL)copies;
+- (GSAVSampleBuffer *) copyNextSampleBuffer;
+
 @end
-
-#endif
 
 #endif

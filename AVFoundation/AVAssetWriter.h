@@ -8,21 +8,44 @@
 #ifndef _AVAssetWriter_h_GNUSTEP_INCLUDE
 #define _AVAssetWriter_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVTime.h>
+#import <AVFoundation/AVAssetWriterInput.h>
 
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+typedef enum
+{
+  AVAssetWriterStatusUnknown, AVAssetWriterStatusWriting,
+  AVAssetWriterStatusCompleted, AVAssetWriterStatusFailed,
+  AVAssetWriterStatusCancelled
+} AVAssetWriterStatus;
 
 @interface AVAssetWriter : NSObject
+{
+  NSURL *_outputURL;
+  NSString *_outputFileType;
+  NSMutableArray *_inputs;
+  NSError *_error;
+  AVAssetWriterStatus _status;
+  id _muxer;
+  BOOL _sessionStarted;
+}
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
 + (id) assetWriterWithURL: (NSURL *)URL fileType: (NSString *)fileType
                    error: (NSError **)error;
 - (id) initWithURL: (NSURL *)URL fileType: (NSString *)fileType
              error: (NSError **)error;
-@end
+- (NSURL *) outputURL;
+- (NSString *) outputFileType;
+- (NSArray *) inputs;
+- (AVAssetWriterStatus) status;
+- (NSError *) error;
+- (BOOL) canAddInput: (AVAssetWriterInput *)input;
+- (void) addInput: (AVAssetWriterInput *)input;
+- (BOOL) startWriting;
+- (void) startSessionAtSourceTime: (CMTime)time;
+- (BOOL) finishWriting;
+- (void) cancelWriting;
 
-#endif
+@end
 
 #endif

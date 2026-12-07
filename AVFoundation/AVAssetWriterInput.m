@@ -5,34 +5,91 @@
    This file is part of GNUstep.
 */
 
-#import <AVFoundation/AVAssetWriterInput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
-
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+#import "GSAVAssetIOPrivate.h"
 
 @implementation AVAssetWriterInput
 
-- (id) init
-{
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVAssetWriterInput (media processing)");
-  return nil;
-}
-
-+ (id) assetWriterInputWithMediaType: (NSString *)mediaType
++ (id) assetWriterInputWithMediaType: (NSString *)type
                     outputSettings: (NSDictionary *)settings
 {
-  return nil;
+  return AUTORELEASE([[self alloc] initWithMediaType: type
+    outputSettings: settings]);
 }
 
-- (id) initWithMediaType: (NSString *)mediaType
+- (id) initWithMediaType: (NSString *)type
          outputSettings: (NSDictionary *)settings
 {
-  RELEASE(self);
-  return nil;
+  self = [super init];
+  if (self != nil)
+    {
+      if (![type isEqual: AVMediaTypeAudio] && ![type isEqual: AVMediaTypeVideo]
+        && ![type isEqual: AVMediaTypeMetadata]) { RELEASE(self); return nil; }
+      ASSIGNCOPY(_mediaType, type);
+      ASSIGNCOPY(_outputSettings, settings);
+    }
+  return self;
+}
+
+- (void) dealloc
+{
+  RELEASE(_mediaType);
+  RELEASE(_outputSettings);
+  DEALLOC
+}
+
+- (NSString *) mediaType
+{
+  return _mediaType;
+}
+
+- (NSDictionary *) outputSettings
+{
+  return _outputSettings;
+}
+
+- (BOOL) isReadyForMoreMediaData
+{
+  return !_finished && [_writer _isReadyForInput: self];
+}
+
+- (BOOL) appendSampleBuffer: (GSAVSampleBuffer *)sample
+{
+  return [_writer _appendSample: sample input: self];
+}
+
+- (void) markAsFinished
+{
+  _finished = YES;
+}
+
+- (BOOL) _finished
+{
+  return _finished;
+}
+
+- (AVAssetWriter *) _writer
+{
+  return _writer;
+}
+
+- (void) _setWriter: (AVAssetWriter *)writer
+{
+  _writer = writer;
+}
+
+- (BOOL) _failWithError: (NSError *)error
+{
+  return [_writer _failWithError: error];
+}
+
+- (BOOL) expectsMediaDataInRealTime
+{
+  return _expectsMediaDataInRealTime;
+}
+
+- (void) setExpectsMediaDataInRealTime: (BOOL)expects
+{
+  _expectsMediaDataInRealTime = expects;
 }
 
 @end
-
-#endif

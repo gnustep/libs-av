@@ -1,0 +1,15 @@
+{
+  ApplicationName = MIDIPlayer;
+  ApplicationDescription = "GNUstep MIDI player example";
+  ApplicationRelease = "0.1";
+  NSPrincipalClass = NSApplication;
+  NSRole = Application;
+  NSTypes = (
+    {
+      NSName = MIDI;
+      NSHumanReadableName = "MIDI file";
+      NSRole = Viewer;
+      NSUnixExtensions = (mid, midi);
+    }
+  );
+}

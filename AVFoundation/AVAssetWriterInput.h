@@ -8,21 +8,32 @@
 #ifndef _AVAssetWriterInput_h_GNUSTEP_INCLUDE
 #define _AVAssetWriterInput_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/GSAVSampleBuffer.h>
 
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVAssetWriter;
 
 @interface AVAssetWriterInput : NSObject
+{
+  NSString *_mediaType;
+  NSDictionary *_outputSettings;
+  AVAssetWriter *_writer;
+  BOOL _finished;
+  BOOL _expectsMediaDataInRealTime;
+}
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
 + (id) assetWriterInputWithMediaType: (NSString *)mediaType
                     outputSettings: (NSDictionary *)settings;
 - (id) initWithMediaType: (NSString *)mediaType
          outputSettings: (NSDictionary *)settings;
-@end
+- (NSString *) mediaType;
+- (NSDictionary *) outputSettings;
+- (BOOL) isReadyForMoreMediaData;
+- (BOOL) appendSampleBuffer: (GSAVSampleBuffer *)sample;
+- (void) markAsFinished;
+- (BOOL) expectsMediaDataInRealTime;
+- (void) setExpectsMediaDataInRealTime: (BOOL)expects;
 
-#endif
+@end
 
 #endif

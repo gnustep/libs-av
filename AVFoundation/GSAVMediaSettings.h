@@ -35,6 +35,9 @@ extern NSString * const GSAVVideoCodecFFV1;
 extern NSString * const GSAVAudioCodecKey;
 extern NSString * const GSAVPixelFormatKey;
 
+extern NSString * const GSAVFileTypeMPEGTS;
+extern NSString * const GSAVMetadataFormatKey;
+
 BOOL GSAVMediaBackendAvailable(void);
 
 #endif

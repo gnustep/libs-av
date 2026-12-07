@@ -8,17 +8,21 @@
 #ifndef _AVAssetWriterInputMetadataAdaptor_h_GNUSTEP_INCLUDE
 #define _AVAssetWriterInputMetadataAdaptor_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
-#import <Foundation/Foundation.h>
-
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+#import <AVFoundation/AVAssetWriterInput.h>
+#import <AVFoundation/AVTimedMetadataGroup.h>
 
 @interface AVAssetWriterInputMetadataAdaptor : NSObject
+{
+  AVAssetWriterInput *_assetWriterInput;
+  CMTime _lastTime;
+}
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
++ (id) assetWriterInputMetadataAdaptorWithAssetWriterInput:
+  (AVAssetWriterInput *)input;
+- (id) initWithAssetWriterInput: (AVAssetWriterInput *)input;
+- (AVAssetWriterInput *) assetWriterInput;
+- (BOOL) appendTimedMetadataGroup: (AVTimedMetadataGroup *)group;
+
 @end
-
-#endif
 
 #endif

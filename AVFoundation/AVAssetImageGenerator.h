@@ -8,20 +8,26 @@
 #ifndef _AVAssetImageGenerator_h_GNUSTEP_INCLUDE
 #define _AVAssetImageGenerator_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 #import <AVFoundation/AVAsset.h>
-
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+#import <AVFoundation/GSAVSampleBuffer.h>
 
 @interface AVAssetImageGenerator : NSObject
+{
+  AVAsset *_asset;
+  NSSize _maximumSize;
+}
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
 + (id) assetImageGeneratorWithAsset: (AVAsset *)asset;
 - (id) initWithAsset: (AVAsset *)asset;
-@end
+- (AVAsset *) asset;
+- (NSSize) maximumSize;
+- (void) setMaximumSize: (NSSize)size;
+/* GNUstep RGB sample API. This is not a CGImageRef. */
+- (GSAVSampleBuffer *) copyImageAtTime: (CMTime)time
+                          actualTime: (CMTime *)actualTime
+                               error: (NSError **)error;
 
-#endif
+@end
 
 #endif

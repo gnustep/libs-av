@@ -15,6 +15,7 @@
 extern NSString * const AVMediaTypeAudio;
 extern NSString * const AVMediaTypeVideo;
 extern NSString * const AVMediaTypeText;
+extern NSString * const AVMediaTypeMetadata;
 extern NSString * const AVMetadataCommonKeyTitle;
 extern NSString * const AVMetadataCommonKeyArtist;
 extern NSString * const AVMetadataCommonKeyAlbumName;

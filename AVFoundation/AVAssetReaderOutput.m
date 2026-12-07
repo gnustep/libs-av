@@ -5,21 +5,61 @@
    This file is part of GNUstep.
 */
 
-#import <AVFoundation/AVAssetReaderOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
-
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+#import "GSAVAssetIOPrivate.h"
 
 @implementation AVAssetReaderOutput
 
 - (id) init
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVAssetReaderOutput (media processing)");
+  self = [super init];
+  if (self != nil) _alwaysCopiesSampleData = YES;
+  return self;
+}
+
+- (void) dealloc
+{
+  RELEASE(_decoder);
+  DEALLOC
+}
+
+- (NSString *) mediaType
+{
   return nil;
 }
 
-@end
+- (BOOL) alwaysCopiesSampleData
+{
+  return _alwaysCopiesSampleData;
+}
 
-#endif
+- (void) setAlwaysCopiesSampleData: (BOOL)copies
+{
+  _alwaysCopiesSampleData = copies;
+}
+
+- (AVAssetReader *) _reader
+{
+  return _reader;
+}
+
+- (void) _setReader: (AVAssetReader *)reader
+{
+  _reader = reader;
+}
+
+- (GSAVDecoder *) _decoder
+{
+  return _decoder;
+}
+
+- (void) _setDecoder: (GSAVDecoder *)decoder
+{
+  ASSIGN(_decoder, decoder);
+}
+
+- (GSAVSampleBuffer *) copyNextSampleBuffer
+{
+  return [_reader _copySampleForOutput: self];
+}
+
+@end

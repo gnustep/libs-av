@@ -10,6 +10,7 @@
 NSString * const AVMediaTypeAudio = @"soun";
 NSString * const AVMediaTypeVideo = @"vide";
 NSString * const AVMediaTypeText = @"text";
+NSString * const AVMediaTypeMetadata = @"meta";
 NSString * const AVMetadataCommonKeyTitle = @"title";
 NSString * const AVMetadataCommonKeyArtist = @"artist";
 NSString * const AVMetadataCommonKeyAlbumName = @"albumName";
