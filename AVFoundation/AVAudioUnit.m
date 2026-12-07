@@ -126,6 +126,17 @@
 @end
 
 @implementation AVAudioUnitEffect
+
+- (BOOL) bypass
+{
+  return _bypass;
+}
+
+- (void) setBypass: (BOOL)value
+{
+  _bypass = value;
+}
+
 @end
 
 @implementation AVAudioUnitEQFilterParameters

@@ -9,10 +9,19 @@
 #define _AVMetadataMachineReadableCodeObject_h_GNUSTEP_INCLUDE
 
 #import <AVFoundation/AVMetadataObject.h>
+#import <Foundation/NSArray.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVMetadataMachineReadableCodeObject : AVMetadataObject
+{
+  NSArray * _corners;
+  NSString * _stringValue;
+}
+
+- (NSArray *) corners;
+- (NSString *) stringValue;
+
 @end
 
 #endif

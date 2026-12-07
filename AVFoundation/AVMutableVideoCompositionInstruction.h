@@ -8,11 +8,16 @@
 #ifndef _AVMutableVideoCompositionInstruction_h_GNUSTEP_INCLUDE
 #define _AVMutableVideoCompositionInstruction_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVVideoCompositionInstruction.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVMutableVideoCompositionInstruction : NSObject
+@interface AVMutableVideoCompositionInstruction : AVVideoCompositionInstruction
+
++ (id) videoCompositionInstruction;
+- (void) setTimeRange: (CMTimeRange)range;
+- (void) setEnablePostProcessing: (BOOL)enabled;
+- (void) setLayerInstructions: (NSArray *)instructions;
 @end
 
 #endif

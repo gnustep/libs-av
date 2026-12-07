@@ -252,6 +252,7 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
   RELEASE(_error);
   RELEASE(_completionHandler);
   RELEASE(_playbackCondition);
+  RELEASE(_playbackThread);
   [super dealloc];
 }
 
@@ -348,6 +349,24 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
 #endif
 }
 
+- (void) _silenceFluidSynth
+{
+#if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
+  if (_synth != NULL)
+    {
+      int channelCount;
+      int channel;
+
+      channelCount = fluid_synth_count_midi_channels((fluid_synth_t *)_synth);
+      for (channel = 0; channel < channelCount; channel++)
+        {
+          fluid_synth_all_sounds_off((fluid_synth_t *)_synth, channel);
+        }
+      fluid_synth_system_reset((fluid_synth_t *)_synth);
+    }
+#endif
+}
+
 - (void) _destroyFluidSynthObjects
 {
   [self _stopPlaybackThread];
@@ -397,11 +416,13 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
     {
       fluid_player_stop((fluid_player_t *)player);
     }
+  [self _silenceFluidSynth];
 
   if (_playbackCondition != nil)
     {
       [_playbackCondition lock];
-      while (_playbackThreadRunning == YES)
+      while (_playbackThreadRunning == YES
+        && _playbackThread != [NSThread currentThread])
         {
           [_playbackCondition wait];
         }
@@ -580,6 +601,7 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
 #if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
   [_playbackCondition lock];
     {
+      ASSIGN(_playbackThread, [NSThread currentThread]);
       if (_stopRequested == NO)
         {
           player = _player;
@@ -610,6 +632,7 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
     }
 
   _playbackThreadRunning = NO;
+  DESTROY(_playbackThread);
   [_playbackCondition broadcast];
   [_playbackCondition unlock];
 

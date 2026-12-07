@@ -13,6 +13,20 @@
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVMetadataFaceObject : AVMetadataObject
+{
+  NSInteger _faceID;
+  BOOL _hasRollAngle;
+  double _rollAngle;
+  BOOL _hasYawAngle;
+  double _yawAngle;
+}
+
+- (NSInteger) faceID;
+- (BOOL) hasRollAngle;
+- (double) rollAngle;
+- (BOOL) hasYawAngle;
+- (double) yawAngle;
+
 @end
 
 #endif

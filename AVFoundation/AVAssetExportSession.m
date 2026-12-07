@@ -6,10 +6,36 @@
 */
 
 #import <AVFoundation/AVAssetExportSession.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVAssetExportSession
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVAssetExportSession (media processing)");
+  return nil;
+}
+
++ (NSArray *) allExportPresets
+{
+  return [NSArray array];
+}
+
++ (NSArray *) exportPresetsCompatibleWithAsset: (AVAsset *)asset
+{
+  return [NSArray array];
+}
+
+- (id) initWithAsset: (AVAsset *)asset presetName: (NSString *)preset
+{
+  RELEASE(self);
+  return nil;
+}
+
 @end
 
 #endif

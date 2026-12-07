@@ -28,6 +28,20 @@ typedef struct
   long long epoch;
 } CMTime;
 
+typedef int CMPersistentTrackID;
+
+typedef struct
+{
+  CMTime start;
+  CMTime duration;
+} CMTimeRange;
+
+typedef struct
+{
+  CMTimeRange source;
+  CMTimeRange target;
+} CMTimeMapping;
+
 enum
 {
   kCMTimeFlags_Valid = 1UL << 0,
@@ -43,6 +57,40 @@ static const CMTime kCMTimeZero = { 0, 1, kCMTimeFlags_Valid, 0 };
 static const CMTime kCMTimeInvalid = { 0, 0, 0, 0 };
 static const CMTime kCMTimeIndefinite = { 0, 0,
   kCMTimeFlags_Valid | kCMTimeFlags_Indefinite, 0 };
+static const CMPersistentTrackID kCMPersistentTrackID_Invalid = 0;
+static const CMTimeRange kCMTimeRangeInvalid = {
+  { 0, 0, 0, 0 }, { 0, 0, 0, 0 }
+};
+static const CMTimeRange kCMTimeRangeZero = {
+  { 0, 1, kCMTimeFlags_Valid, 0 }, { 0, 1, kCMTimeFlags_Valid, 0 }
+};
+
+static inline CMTimeRange
+CMTimeRangeMake(CMTime start, CMTime duration)
+{
+  CMTimeRange range;
+
+  range.start = start;
+  range.duration = duration;
+  return range;
+}
+
+static inline CMTimeMapping
+CMTimeMappingMake(CMTimeRange source, CMTimeRange target)
+{
+  CMTimeMapping mapping;
+
+  mapping.source = source;
+  mapping.target = target;
+  return mapping;
+}
+
+static inline BOOL
+AVTimeIsNumeric(CMTime time)
+{
+  return (time.flags & kCMTimeFlags_Valid) != 0 && time.timescale > 0
+    && (time.flags & kCMTimeFlags_ImpliedValueFlagsMask) == 0;
+}
 
 static inline CMTime
 CMTimeMake(CMTimeValue value, CMTimeScale timescale)

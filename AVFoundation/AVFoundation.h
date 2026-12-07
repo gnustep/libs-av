@@ -9,6 +9,7 @@
 #define _AVFoundation_h_GNUSTEP_INCLUDE
 
 #import <AVFoundation/AVTime.h>
+#import <AVFoundation/AVError.h>
 #import <AVFoundation/AVMediaFormat.h>
 #import <AVFoundation/AVAsset.h>
 #import <AVFoundation/AVURLAsset.h>
@@ -27,6 +28,7 @@
 #import <AVFoundation/AVAggregateAssetDownloadTask.h>
 #import <AVFoundation/AVAssetCache.h>
 #import <AVFoundation/AVAssetDownloadConfiguration.h>
+#import <AVFoundation/AVAssetDownloadContentConfiguration.h>
 #import <AVFoundation/AVAssetDownloadTask.h>
 #import <AVFoundation/AVAssetDownloadURLSession.h>
 #import <AVFoundation/AVAssetExportSession.h>

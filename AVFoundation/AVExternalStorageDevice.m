@@ -6,10 +6,21 @@
 */
 
 #import <AVFoundation/AVExternalStorageDevice.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVExternalStorageDevice
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVExternalStorageDevice"
+    @" (external device discovery)");
+  return nil;
+}
+
 @end
 
 #endif

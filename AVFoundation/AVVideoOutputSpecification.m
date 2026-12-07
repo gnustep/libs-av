@@ -6,10 +6,20 @@
 */
 
 #import <AVFoundation/AVVideoOutputSpecification.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVVideoOutputSpecification
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVVideoOutputSpecification (media processing)");
+  return nil;
+}
+
 @end
 
 #endif

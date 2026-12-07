@@ -121,6 +121,50 @@ The main class for inspecting media assets. Create with `[AVURLAsset initWithURL
 - (NSArray *) commonMetadata;  // Array of AVMetadataItem
 ```
 
+### AVAssetCache
+
+`[urlAsset assetCache]` exposes offline availability for an existing local
+media file. `isPlayableOffline` requires an asset recognized as playable and
+a readable, nonempty regular file. The cache rechecks file availability on
+each query, including after the asset has been released.
+
+Remote URLs, missing files, and directories have no cache. HLS download
+caching and alternate media selection caching are not implemented;
+`mediaSelectionOptionsInMediaSelectionGroup:` returns an empty array.
+Playability recognition uses the existing `AVURLAsset` implementation.
+
+Run the cache regression test after building:
+
+```bash
+sh Tests/run-asset-cache.sh
+```
+
+### AVAssetDownloadConfiguration
+
+Create a download configuration with
+`+downloadConfigurationWithAsset:title:`. It retains the asset and copies
+the title; both arguments are required. Artwork and auxiliary content arrays
+are copied on assignment. Each configuration owns a primary content
+configuration and starts with one auxiliary content configuration using
+automatic selection. Auxiliary optimization defaults to `YES`; interstitial
+downloads default to `NO`.
+
+`AVAssetDownloadContentConfiguration` stores copied arrays of variant
+qualifiers and media selections and supports `NSCopying`. Copying a content
+configuration creates an independently editable configuration, retaining the
+objects inside its arrays. Interstitial criteria are stored as copied arrays
+per media characteristic; an empty array clears that characteristic's list.
+
+These classes store configuration. The download session supports local-file
+copies; HTTP/HLS transfer, variant evaluation, and platform-specific default
+auxiliary selection remain unavailable.
+
+Run the regression tests after building:
+
+```bash
+sh Tests/run-asset-download-configuration.sh
+```
+
 ### AVMetadataItem
 
 Represents a single metadata key-value pair.
@@ -140,3 +184,22 @@ Represents a single media track (audio, video, or subtitle).
 ### AVPlayer / AVAudioPlayer / AVMIDIPlayer
 
 Playback classes for audio, video, and MIDI files.
+
+## Portable implementation status
+
+[The class inventory](IMPLEMENTATION_STATUS.md) lists all 159 initially empty
+classes and distinguishes portable behavior from unavailable backends.
+Portable additions include composition track management, metadata groups,
+media-selection filtering, volume ramps, queues, and capture configuration.
+Unsupported services report errors instead of claiming successful work.
+
+AVAssetDownloadTask and AVAssetDownloadURLSession support asynchronous
+local-file copies with cancellation, suspension, byte progress, and delegate
+completion callbacks. HTTP/HLS downloads and persistent background sessions
+remain unavailable. Loaded playable time ranges are not inferred from bytes.
+
+Run the local build and regression suite with:
+
+```bash
+sh Tests/run-all.sh
+```

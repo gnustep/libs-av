@@ -8,11 +8,18 @@
 #ifndef _AVCaptureSynchronizedMetadataObjectData_h_GNUSTEP_INCLUDE
 #define _AVCaptureSynchronizedMetadataObjectData_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVCaptureSynchronizedData.h>
+#import <Foundation/NSArray.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVCaptureSynchronizedMetadataObjectData : NSObject
+@interface AVCaptureSynchronizedMetadataObjectData : AVCaptureSynchronizedData
+{
+  NSArray * _metadataObjects;
+}
+
+- (NSArray *) metadataObjects;
+
 @end
 
 #endif

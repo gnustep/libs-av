@@ -8,11 +8,13 @@
 #ifndef _AVFragmentedMovie_h_GNUSTEP_INCLUDE
 #define _AVFragmentedMovie_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVAsset.h>
+#import <AVFoundation/AVMovie.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVFragmentedMovie : AVAsset
+@interface AVFragmentedMovie : AVMovie
+
+
 @end
 
 #endif

@@ -15,6 +15,7 @@
 #import <Foundation/NSError.h>
 
 @class NSCondition;
+@class NSThread;
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
@@ -34,6 +35,7 @@ typedef id AVMIDIPlayerCompletionHandler;
   NSTimeInterval _duration;
   NSTimeInterval _currentPosition;
   NSCondition *_playbackCondition;
+  NSThread *_playbackThread;
   float _rate;
   BOOL _prepared;
   BOOL _playing;

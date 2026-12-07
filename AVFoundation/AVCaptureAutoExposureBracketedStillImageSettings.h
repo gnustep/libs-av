@@ -8,11 +8,20 @@
 #ifndef _AVCaptureAutoExposureBracketedStillImageSettings_h_GNUSTEP_INCLUDE
 #define _AVCaptureAutoExposureBracketedStillImageSettings_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVCaptureBracketedStillImageSettings.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVCaptureAutoExposureBracketedStillImageSettings : NSObject
+@interface AVCaptureAutoExposureBracketedStillImageSettings :
+  AVCaptureBracketedStillImageSettings
+{
+  float _exposureTargetBias;
+}
+
++ (id) autoExposureSettingsWithExposureTargetBias: (float)bias;
+- (float) exposureTargetBias;
+
 @end
 
 #endif

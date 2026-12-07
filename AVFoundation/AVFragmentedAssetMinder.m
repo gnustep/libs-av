@@ -6,10 +6,20 @@
 */
 
 #import <AVFoundation/AVFragmentedAssetMinder.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVFragmentedAssetMinder
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVFragmentedAssetMinder (fragment monitoring)");
+  return nil;
+}
+
 @end
 
 #endif

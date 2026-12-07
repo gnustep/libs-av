@@ -6,10 +6,21 @@
 */
 
 #import <AVFoundation/AVCaptureDataOutputSynchronizer.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureDataOutputSynchronizer
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVCaptureDataOutputSynchronizer"
+    @" (camera capture)");
+  return nil;
+}
+
 @end
 
 #endif

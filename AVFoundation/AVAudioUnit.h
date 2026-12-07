@@ -76,6 +76,13 @@ typedef id AUScheduleMIDIEventBlock;
 @end
 
 @interface AVAudioUnitEffect : AVAudioUnit
+{
+  BOOL _bypass;
+}
+
+- (BOOL) bypass;
+- (void) setBypass: (BOOL)bypass;
+
 @end
 
 typedef enum

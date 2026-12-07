@@ -6,10 +6,17 @@
 */
 
 #import <AVFoundation/AVComposition.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVComposition
+
+- (NSArray *) tracksWithMediaType: (NSString *)mediaType
+{
+  return [super tracksWithMediaType: mediaType];
+}
+
 @end
 
 #endif

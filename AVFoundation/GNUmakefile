@@ -22,6 +22,7 @@ AVFoundation_RESOURCE_FILES =
 AVFoundation_HEADER_FILES = \
 AVFoundation.h \
 AVTime.h \
+AVError.h \
 AVMediaFormat.h \
 AVAsset.h \
 AVURLAsset.h \
@@ -40,6 +41,7 @@ AVMIDIPlayer.h \
 AVAggregateAssetDownloadTask.h \
 AVAssetCache.h \
 AVAssetDownloadConfiguration.h \
+AVAssetDownloadContentConfiguration.h \
 AVAssetDownloadTask.h \
 AVAssetDownloadURLSession.h \
 AVAssetExportSession.h \
@@ -200,6 +202,7 @@ AVMutableTimedMetadataGroup.h \
 
 AVFoundation_OBJC_FILES = \
 AVMediaFormat.m \
+AVError.m \
 AVAsset.m \
 AVURLAsset.m \
 AVAssetTrack.m \
@@ -216,6 +219,7 @@ AVMIDIPlayer.m \
 AVAggregateAssetDownloadTask.m \
 AVAssetCache.m \
 AVAssetDownloadConfiguration.m \
+AVAssetDownloadContentConfiguration.m \
 AVAssetDownloadTask.m \
 AVAssetDownloadURLSession.m \
 AVAssetExportSession.m \

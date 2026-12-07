@@ -9,10 +9,25 @@
 #define _AVVideoComposition_h_GNUSTEP_INCLUDE
 
 #import <Foundation/NSObject.h>
+#import <AVFoundation/AVTime.h>
+#import <Foundation/NSArray.h>
+#import <Foundation/NSGeometry.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVVideoComposition : NSObject
+{
+  NSArray * _instructions;
+  CMTime _frameDuration;
+  NSSize _renderSize;
+  float _renderScale;
+}
+
+- (NSArray *) instructions;
+- (CMTime) frameDuration;
+- (NSSize) renderSize;
+- (float) renderScale;
+
 @end
 
 #endif

@@ -9,10 +9,16 @@
 #define _AVMutableComposition_h_GNUSTEP_INCLUDE
 
 #import <AVFoundation/AVComposition.h>
+#import <AVFoundation/AVMutableCompositionTrack.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVMutableComposition : AVComposition
+
++ (id) composition;
+- (AVMutableCompositionTrack *) addMutableTrackWithMediaType: (NSString *)type
+                                         preferredTrackID: (int)trackID;
+- (void) removeTrack: (AVCompositionTrack *)track;
 @end
 
 #endif

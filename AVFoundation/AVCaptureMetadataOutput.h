@@ -8,11 +8,19 @@
 #ifndef _AVCaptureMetadataOutput_h_GNUSTEP_INCLUDE
 #define _AVCaptureMetadataOutput_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVCaptureOutput.h>
+#import <Foundation/NSArray.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVCaptureMetadataOutput : NSObject
+@interface AVCaptureMetadataOutput : AVCaptureOutput
+{
+  NSArray * _metadataObjectTypes;
+}
+
+- (NSArray *) metadataObjectTypes;
+- (void) setMetadataObjectTypes: (NSArray *)value;
+
 @end
 
 #endif

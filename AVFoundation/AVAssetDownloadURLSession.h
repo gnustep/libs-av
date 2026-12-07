@@ -8,13 +8,49 @@
 #ifndef _AVAssetDownloadURLSession_h_GNUSTEP_INCLUDE
 #define _AVAssetDownloadURLSession_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <Foundation/NSURLSession.h>
+#import <AVFoundation/AVAssetDownloadTask.h>
+#import <AVFoundation/AVAssetDownloadConfiguration.h>
 
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+#if GS_HAVE_NSURLSESSION
+#if OS_API_VERSION(MAC_OS_X_VERSION_10_9, GS_API_LATEST)
 
-@interface AVAssetDownloadURLSession : NSObject
+@protocol AVAssetDownloadDelegate <NSURLSessionTaskDelegate>
+
+@optional
+- (void) URLSession: (NSURLSession *)session
+ assetDownloadTask: (AVAssetDownloadTask *)task
+ didFinishDownloadingToURL: (NSURL *)location;
+
 @end
 
+@interface AVAssetDownloadURLSession : NSURLSession
+{
+  NSURLSessionConfiguration *_assetConfiguration;
+  id _assetDelegate;
+  NSOperationQueue *_assetDelegateQueue;
+  NSMutableArray *_assetTasks;
+  NSString *_assetSessionDescription;
+  BOOL _assetInvalidating;
+  BOOL _assetInvalidationSent;
+}
+
++ (id) sessionWithConfiguration: (NSURLSessionConfiguration *)configuration
+         assetDownloadDelegate: (id<AVAssetDownloadDelegate>)delegate
+                 delegateQueue: (NSOperationQueue *)queue;
+- (AVAssetDownloadTask *) assetDownloadTaskWithURLAsset: (AVURLAsset *)asset
+                                      destinationURL: (NSURL *)destinationURL
+                                             options: (NSDictionary *)options;
+- (AVAssetDownloadTask *) assetDownloadTaskWithURLAsset: (AVURLAsset *)asset
+                                          assetTitle: (NSString *)title
+                                    assetArtworkData: (NSData *)artwork
+                                             options: (NSDictionary *)options;
+- (AVAssetDownloadTask *) assetDownloadTaskWithConfiguration:
+  (AVAssetDownloadConfiguration *)configuration;
+
+@end
+
+#endif
 #endif
 
 #endif

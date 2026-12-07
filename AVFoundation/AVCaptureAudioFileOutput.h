@@ -8,11 +8,15 @@
 #ifndef _AVCaptureAudioFileOutput_h_GNUSTEP_INCLUDE
 #define _AVCaptureAudioFileOutput_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVCaptureFileOutput.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVCaptureAudioFileOutput : NSObject
+@interface AVCaptureAudioFileOutput : AVCaptureFileOutput
+
+/** Unavailable until a camera capture backend is integrated. */
+- (id) init;
 @end
 
 #endif

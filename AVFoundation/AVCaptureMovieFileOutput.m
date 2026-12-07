@@ -6,10 +6,20 @@
 */
 
 #import <AVFoundation/AVCaptureMovieFileOutput.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureMovieFileOutput
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVCaptureMovieFileOutput (camera capture)");
+  return nil;
+}
+
 @end
 
 #endif

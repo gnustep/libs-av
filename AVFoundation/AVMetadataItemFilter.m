@@ -6,10 +6,17 @@
 */
 
 #import <AVFoundation/AVMetadataItemFilter.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVMetadataItemFilter
+
++ (id) metadataItemFilterForSharing
+{
+  return AUTORELEASE([[self alloc] init]);
+}
+
 @end
 
 #endif

@@ -9,10 +9,22 @@
 #define _AVVideoCompositionInstruction_h_GNUSTEP_INCLUDE
 
 #import <Foundation/NSObject.h>
+#import <AVFoundation/AVTime.h>
+#import <Foundation/NSArray.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVVideoCompositionInstruction : NSObject
+{
+  CMTimeRange _timeRange;
+  BOOL _enablePostProcessing;
+  NSArray * _layerInstructions;
+}
+
+- (CMTimeRange) timeRange;
+- (BOOL) enablePostProcessing;
+- (NSArray *) layerInstructions;
+
 @end
 
 #endif

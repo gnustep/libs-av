@@ -6,10 +6,21 @@
 */
 
 #import <AVFoundation/AVSpeechSynthesisProviderAudioUnit.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVSpeechSynthesisProviderAudioUnit
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVSpeechSynthesisProviderAudioUnit"
+    @" (speech synthesis)");
+  return nil;
+}
+
 @end
 
 #endif

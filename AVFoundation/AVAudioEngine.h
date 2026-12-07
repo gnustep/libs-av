@@ -21,6 +21,15 @@ extern NSString * const AVAudioEngineConfigurationChangeNotification;
 typedef id AVAudioSourceNodeRenderBlock;
 
 @interface AVAudioNode : NSObject
+
+- (NSUInteger) numberOfInputs;
+- (NSUInteger) numberOfOutputs;
+- (AVAudioFormat *) inputFormatForBus: (NSUInteger)bus;
+- (AVAudioFormat *) outputFormatForBus: (NSUInteger)bus;
+- (NSString *) nameForInputBus: (NSUInteger)bus;
+- (NSString *) nameForOutputBus: (NSUInteger)bus;
+- (void) reset;
+
 @end
 
 @interface AVAudioSourceNode : AVAudioNode

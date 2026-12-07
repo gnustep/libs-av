@@ -6,10 +6,20 @@
 */
 
 #import <AVFoundation/AVCaptureSlider.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureSlider
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVCaptureSlider (camera capture)");
+  return nil;
+}
+
 @end
 
 #endif

@@ -6,10 +6,28 @@
 */
 
 #import <AVFoundation/AVCaptureAudioDataOutput.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureAudioDataOutput
+
+- (NSDictionary *) audioSettings
+{
+  return _audioSettings;
+}
+
+- (void) setAudioSettings: (NSDictionary *)value
+{
+  ASSIGNCOPY(_audioSettings, value);
+}
+
+- (void) dealloc
+{
+  RELEASE(_audioSettings);
+  DEALLOC
+}
+
 @end
 
 #endif

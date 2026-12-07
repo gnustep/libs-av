@@ -8,11 +8,15 @@
 #ifndef _AVCaptureDeviceInput_h_GNUSTEP_INCLUDE
 #define _AVCaptureDeviceInput_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVCaptureInput.h>
+#import <Foundation/NSError.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVCaptureDeviceInput : NSObject
+@interface AVCaptureDeviceInput : AVCaptureInput
+
++ (id) deviceInputWithDevice: (id)device error: (NSError **)error;
+- (id) initWithDevice: (id)device error: (NSError **)error;
 @end
 
 #endif

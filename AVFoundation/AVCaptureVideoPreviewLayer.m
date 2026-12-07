@@ -6,10 +6,20 @@
 */
 
 #import <AVFoundation/AVCaptureVideoPreviewLayer.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureVideoPreviewLayer
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVCaptureVideoPreviewLayer (camera capture)");
+  return nil;
+}
+
 @end
 
 #endif

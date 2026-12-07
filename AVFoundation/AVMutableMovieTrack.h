@@ -9,10 +9,18 @@
 #define _AVMutableMovieTrack_h_GNUSTEP_INCLUDE
 
 #import <AVFoundation/AVMovieTrack.h>
+#import <AVFoundation/AVMediaDataStorage.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVMutableMovieTrack : AVMovieTrack
+{
+  AVMediaDataStorage * _mediaDataStorage;
+}
+
+- (AVMediaDataStorage *) mediaDataStorage;
+- (void) setMediaDataStorage: (AVMediaDataStorage *)value;
+
 @end
 
 #endif

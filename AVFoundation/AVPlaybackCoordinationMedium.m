@@ -6,10 +6,20 @@
 */
 
 #import <AVFoundation/AVPlaybackCoordinationMedium.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVPlaybackCoordinationMedium
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVPlaybackCoordinationMedium (media processing)");
+  return nil;
+}
+
 @end
 
 #endif

@@ -8,11 +8,15 @@
 #ifndef _AVPlayerItemLegibleOutput_h_GNUSTEP_INCLUDE
 #define _AVPlayerItemLegibleOutput_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVPlayerItemOutput.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVPlayerItemLegibleOutput : NSObject
+@interface AVPlayerItemLegibleOutput : AVPlayerItemOutput
+
+/** Unavailable until the required backend is integrated. */
+- (id) init;
 @end
 
 #endif

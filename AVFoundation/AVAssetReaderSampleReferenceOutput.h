@@ -8,11 +8,15 @@
 #ifndef _AVAssetReaderSampleReferenceOutput_h_GNUSTEP_INCLUDE
 #define _AVAssetReaderSampleReferenceOutput_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVAssetReaderTrackOutput.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVAssetReaderSampleReferenceOutput : NSObject
+@interface AVAssetReaderSampleReferenceOutput : AVAssetReaderTrackOutput
+
+/** Unavailable until a media processing backend is integrated. */
+- (id) init;
 @end
 
 #endif

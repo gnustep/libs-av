@@ -6,10 +6,20 @@
 */
 
 #import <AVFoundation/AVAudioApplication.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVAudioApplication
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVAudioApplication (audio routing or recording)");
+  return nil;
+}
+
 @end
 
 #endif

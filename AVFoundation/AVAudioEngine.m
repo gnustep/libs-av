@@ -13,6 +13,42 @@ NSString * const AVAudioEngineConfigurationChangeNotification =
   @"AVAudioEngineConfigurationChangeNotification";
 
 @implementation AVAudioNode
+
+- (NSUInteger) numberOfInputs
+{
+  return 0;
+}
+
+- (NSUInteger) numberOfOutputs
+{
+  return 0;
+}
+
+- (AVAudioFormat *) inputFormatForBus: (NSUInteger)bus
+{
+  return nil;
+}
+
+- (AVAudioFormat *) outputFormatForBus: (NSUInteger)bus
+{
+  return nil;
+}
+
+- (NSString *) nameForInputBus: (NSUInteger)bus
+{
+  return nil;
+}
+
+- (NSString *) nameForOutputBus: (NSUInteger)bus
+{
+  return nil;
+}
+
+- (void) reset
+{
+  /* A disconnected base node has no processing state. */
+}
+
 @end
 
 @implementation AVAudioSourceNode

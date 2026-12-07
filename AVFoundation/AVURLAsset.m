@@ -9,6 +9,7 @@
 #import "AVAssetTrack.h"
 #import "AVMetadataItem.h"
 #import "AVMediaFormat.h"
+#import "AVAssetCachePrivate.h"
 
 #import <Foundation/NSFileManager.h>
 #import <Foundation/NSPathUtilities.h>
@@ -304,7 +305,27 @@ _commonKeyForFFmpegKey(const char *key)
   ASSIGN(_metadata, metadata);
   _duration = kCMTimeIndefinite;
 
+  if ([_URL isFileURL]
+    && [[NSFileManager defaultManager] fileExistsAtPath: [_URL path]
+                                           isDirectory: &isDirectory]
+    && !isDirectory)
+    {
+      _assetCache = [[AVAssetCache alloc] _initWithURL: _URL
+                                           playable: _playable];
+    }
+
   return self;
+}
+
+- (void) dealloc
+{
+  RELEASE(_assetCache);
+  DEALLOC
+}
+
+- (AVAssetCache *) assetCache
+{
+  return _assetCache;
 }
 
 - (NSURL *) URL

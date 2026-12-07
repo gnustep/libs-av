@@ -8,13 +8,48 @@
 #ifndef _AVAssetDownloadTask_h_GNUSTEP_INCLUDE
 #define _AVAssetDownloadTask_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <Foundation/NSURLSession.h>
 
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVURLAsset;
+@class NSCondition;
 
-@interface AVAssetDownloadTask : NSObject
+#if GS_HAVE_NSURLSESSION
+#if OS_API_VERSION(MAC_OS_X_VERSION_10_9, GS_API_LATEST)
+
+extern NSString * const AVAssetDownloadTaskMinimumRequiredMediaBitrateKey;
+extern NSString * const AVAssetDownloadTaskMinimumRequiredPresentationSizeKey;
+extern NSString * const AVAssetDownloadTaskMediaSelectionKey;
+extern NSString * const
+  AVAssetDownloadTaskMediaSelectionPrefersMultichannelKey;
+extern NSString * const AVAssetDownloadTaskPrefersLosslessAudioKey;
+extern NSString * const AVAssetDownloadTaskPrefersHDRKey;
+
+@interface AVAssetDownloadTask : NSURLSessionTask
+{
+@private
+  AVURLAsset *_downloadAsset;
+  NSURL *_downloadDestination;
+  NSDictionary *_downloadOptions;
+  NSCondition *_downloadCondition;
+  NSProgress *_downloadProgress;
+  NSError *_downloadError;
+  NSURLSessionTaskState _downloadState;
+  NSUInteger _downloadIdentifier;
+  NSUInteger _downloadSuspendCount;
+  int64_t _downloadBytesReceived;
+  int64_t _downloadBytesExpected;
+  BOOL _downloadWorkerStarted;
+  id _downloadSession;
+}
+
+- (AVURLAsset *) URLAsset;
+- (NSURL *) destinationURL;
+- (NSDictionary *) options;
+- (NSArray *) loadedTimeRanges;
+
 @end
 
+#endif
 #endif
 
 #endif

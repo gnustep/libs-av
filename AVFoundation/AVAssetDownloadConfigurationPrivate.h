@@ -1,0 +1,20 @@
+/* Copyright (C) 2026 Free Software Foundation, Inc.
+
+   Author: Gregory John Casamento <greg.casamento@gmail.com>
+
+   This file is part of GNUstep.
+*/
+
+#ifndef _AVAssetDownloadConfigurationPrivate_h_GNUSTEP_INCLUDE
+#define _AVAssetDownloadConfigurationPrivate_h_GNUSTEP_INCLUDE
+
+#import <AVFoundation/AVAssetDownloadConfiguration.h>
+
+@interface AVAssetDownloadConfiguration (Private)
+
+- (AVURLAsset *) _downloadAsset;
+- (NSString *) _downloadTitle;
+
+@end
+
+#endif

@@ -6,10 +6,27 @@
 */
 
 #import <AVFoundation/AVCaptureSynchronizedData.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureSynchronizedData
+
+- (id) init
+{
+  self = [super init];
+  if (self != nil)
+    {
+      _timestamp = kCMTimeInvalid;
+    }
+  return self;
+}
+
+- (CMTime) timestamp
+{
+  return _timestamp;
+}
+
 @end
 
 #endif

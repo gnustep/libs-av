@@ -8,11 +8,15 @@
 #ifndef _AVCapturePhotoOutput_h_GNUSTEP_INCLUDE
 #define _AVCapturePhotoOutput_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVCaptureOutput.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVCapturePhotoOutput : NSObject
+@interface AVCapturePhotoOutput : AVCaptureOutput
+
+/** Unavailable until a camera capture backend is integrated. */
+- (id) init;
 @end
 
 #endif

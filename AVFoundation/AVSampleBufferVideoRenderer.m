@@ -6,10 +6,21 @@
 */
 
 #import <AVFoundation/AVSampleBufferVideoRenderer.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVSampleBufferVideoRenderer
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVSampleBufferVideoRenderer"
+    @" (sample-buffer processing)");
+  return nil;
+}
+
 @end
 
 #endif

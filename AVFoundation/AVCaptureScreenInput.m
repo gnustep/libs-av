@@ -6,10 +6,20 @@
 */
 
 #import <AVFoundation/AVCaptureScreenInput.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureScreenInput
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVCaptureScreenInput (camera capture)");
+  return nil;
+}
+
 @end
 
 #endif

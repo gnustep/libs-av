@@ -6,10 +6,25 @@
 */
 
 #import <AVFoundation/AVContentKeySession.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVContentKeySession
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVContentKeySession (DRM)");
+  return nil;
+}
+
++ (id) contentKeySessionWithKeySystem: (NSString *)keySystem
+{
+  return nil;
+}
+
 @end
 
 #endif

@@ -8,11 +8,17 @@
 #ifndef _AVMutableVideoComposition_h_GNUSTEP_INCLUDE
 #define _AVMutableVideoComposition_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVVideoComposition.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVMutableVideoComposition : NSObject
+@interface AVMutableVideoComposition : AVVideoComposition
+
++ (id) videoComposition;
+- (void) setInstructions: (NSArray *)instructions;
+- (void) setFrameDuration: (CMTime)duration;
+- (void) setRenderSize: (NSSize)size;
+- (void) setRenderScale: (float)scale;
 @end
 
 #endif

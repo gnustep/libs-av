@@ -6,10 +6,17 @@
 */
 
 #import <AVFoundation/AVCaptureMultiCamSession.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureMultiCamSession
+
++ (BOOL) isMultiCamSupported
+{
+  return NO;
+}
+
 @end
 
 #endif

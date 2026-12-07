@@ -11,9 +11,14 @@
 #import <AVFoundation/AVAsset.h>
 #import <Foundation/NSDictionary.h>
 
+@class AVAssetCache;
+
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVURLAsset : AVAsset
+{
+  AVAssetCache *_assetCache;
+}
 
 + (NSArray *) audiovisualTypes;
 + (NSArray *) audiovisualMIMETypes;
@@ -21,6 +26,8 @@
 
 - (id) initWithURL: (NSURL *)URL options: (NSDictionary *)options;
 - (NSURL *) URL;
+/** Returns the local file cache, or nil when no local media is available. */
+- (AVAssetCache *) assetCache;
 
 @end
 

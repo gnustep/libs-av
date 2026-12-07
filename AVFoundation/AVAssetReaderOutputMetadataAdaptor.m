@@ -6,10 +6,21 @@
 */
 
 #import <AVFoundation/AVAssetReaderOutputMetadataAdaptor.h>
+#import <Foundation/Foundation.h>
+#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVAssetReaderOutputMetadataAdaptor
+
+- (id) init
+{
+  RELEASE(self);
+  AVRaiseUnsupportedBackend(@"AVAssetReaderOutputMetadataAdaptor"
+    @" (media processing)");
+  return nil;
+}
+
 @end
 
 #endif

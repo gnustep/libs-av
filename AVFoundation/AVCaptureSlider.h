@@ -8,11 +8,15 @@
 #ifndef _AVCaptureSlider_h_GNUSTEP_INCLUDE
 #define _AVCaptureSlider_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVCaptureControl.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVCaptureSlider : NSObject
+@interface AVCaptureSlider : AVCaptureControl
+
+/** Unavailable until a camera capture backend is integrated. */
+- (id) init;
 @end
 
 #endif

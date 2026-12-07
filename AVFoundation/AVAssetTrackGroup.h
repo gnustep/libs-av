@@ -9,10 +9,17 @@
 #define _AVAssetTrackGroup_h_GNUSTEP_INCLUDE
 
 #import <Foundation/NSObject.h>
+#import <Foundation/NSArray.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVAssetTrackGroup : NSObject
+@interface AVAssetTrackGroup : NSObject <NSCopying>
+{
+  NSArray * _trackIDs;
+}
+
+- (id) initWithTrackIDs: (NSArray *)trackIDs;
+- (NSArray *) trackIDs;
 @end
 
 #endif

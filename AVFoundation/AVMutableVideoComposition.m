@@ -6,10 +6,37 @@
 */
 
 #import <AVFoundation/AVMutableVideoComposition.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVMutableVideoComposition
+
++ (id) videoComposition
+{
+  return AUTORELEASE([[self alloc] init]);
+}
+
+- (void) setInstructions: (NSArray *)value
+{
+  ASSIGNCOPY(_instructions, value);
+}
+
+- (void) setFrameDuration: (CMTime)value
+{
+  _frameDuration = value;
+}
+
+- (void) setRenderSize: (NSSize)value
+{
+  _renderSize = value;
+}
+
+- (void) setRenderScale: (float)value
+{
+  _renderScale = value;
+}
+
 @end
 
 #endif

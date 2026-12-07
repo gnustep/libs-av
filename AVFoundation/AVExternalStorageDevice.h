@@ -9,10 +9,14 @@
 #define _AVExternalStorageDevice_h_GNUSTEP_INCLUDE
 
 #import <Foundation/NSObject.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVExternalStorageDevice : NSObject
+
+/** Unavailable until a external device discovery backend is integrated. */
+- (id) init;
 @end
 
 #endif

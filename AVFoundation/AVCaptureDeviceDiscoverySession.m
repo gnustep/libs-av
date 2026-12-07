@@ -6,10 +6,40 @@
 */
 
 #import <AVFoundation/AVCaptureDeviceDiscoverySession.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureDeviceDiscoverySession
+
+- (id) init
+{
+  self = [super init];
+  if (self != nil)
+    {
+      _devices = [[NSArray alloc] init];
+    }
+  return self;
+}
+
+- (NSArray *) devices
+{
+  return _devices;
+}
+
+- (void) dealloc
+{
+  RELEASE(_devices);
+  DEALLOC
+}
+
++ (id) discoverySessionWithDeviceTypes: (NSArray *)deviceTypes
+                            mediaType: (NSString *)mediaType
+                             position: (NSInteger)position
+{
+  return AUTORELEASE([[self alloc] init]);
+}
+
 @end
 
 #endif

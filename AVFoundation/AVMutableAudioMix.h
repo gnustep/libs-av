@@ -13,6 +13,9 @@
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVMutableAudioMix : AVAudioMix
+
++ (id) audioMix;
+- (void) setInputParameters: (NSArray *)parameters;
 @end
 
 #endif

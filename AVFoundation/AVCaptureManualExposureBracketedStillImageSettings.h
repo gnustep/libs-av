@@ -8,11 +8,23 @@
 #ifndef _AVCaptureManualExposureBracketedStillImageSettings_h_GNUSTEP_INCLUDE
 #define _AVCaptureManualExposureBracketedStillImageSettings_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
+#import <AVFoundation/AVCaptureBracketedStillImageSettings.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVCaptureManualExposureBracketedStillImageSettings : NSObject
+@interface AVCaptureManualExposureBracketedStillImageSettings :
+  AVCaptureBracketedStillImageSettings
+{
+  CMTime _exposureDuration;
+  float _ISO;
+}
+
++ (id) manualExposureSettingsWithExposureDuration: (CMTime)duration
+                                             ISO: (float)ISO;
+- (CMTime) exposureDuration;
+- (float) ISO;
+
 @end
 
 #endif

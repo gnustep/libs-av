@@ -6,10 +6,22 @@
 */
 
 #import <AVFoundation/AVMutableAudioMix.h>
+#import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVMutableAudioMix
+
++ (id) audioMix
+{
+  return AUTORELEASE([[self alloc] init]);
+}
+
+- (void) setInputParameters: (NSArray *)value
+{
+  ASSIGNCOPY(_inputParameters, value);
+}
+
 @end
 
 #endif

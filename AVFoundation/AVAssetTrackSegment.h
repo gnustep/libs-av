@@ -9,10 +9,17 @@
 #define _AVAssetTrackSegment_h_GNUSTEP_INCLUDE
 
 #import <Foundation/NSObject.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVAssetTrackSegment : NSObject
+{
+  CMTimeMapping _timeMapping;
+}
+
+- (CMTimeMapping) timeMapping;
+- (BOOL) isEmpty;
 @end
 
 #endif
