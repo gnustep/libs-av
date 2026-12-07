@@ -24,3 +24,15 @@ endif
 ifneq ($(FLUIDSYNTH_LIBS),)
 AVFoundation_LIBRARIES_DEPEND_UPON += $(FLUIDSYNTH_LIBS)
 endif
+
+# The sample pipeline also needs pixel conversion and audio resampling.
+FFMPEG_MEDIA_CFLAGS := $(shell pkg-config --cflags libavcodec libavformat \
+  libavutil libswscale libswresample 2>/dev/null)
+FFMPEG_MEDIA_LIBS := $(shell pkg-config --libs libavcodec libavformat \
+  libavutil libswscale libswresample 2>/dev/null)
+
+ifneq ($(FFMPEG_MEDIA_LIBS),)
+ADDITIONAL_OBJCFLAGS += $(FFMPEG_MEDIA_CFLAGS) \
+  -DAVFOUNDATION_HAVE_FFMPEG_MEDIA=1
+AVFoundation_LIBRARIES_DEPEND_UPON += $(FFMPEG_MEDIA_LIBS)
+endif

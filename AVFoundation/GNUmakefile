@@ -23,6 +23,8 @@ AVFoundation_HEADER_FILES = \
 AVFoundation.h \
 AVTime.h \
 AVError.h \
+GSAVMediaSettings.h \
+GSAVSampleBuffer.h \
 AVMediaFormat.h \
 AVAsset.h \
 AVURLAsset.h \
@@ -203,6 +205,8 @@ AVMutableTimedMetadataGroup.h \
 AVFoundation_OBJC_FILES = \
 AVMediaFormat.m \
 AVError.m \
+GSAVMediaSettings.m \
+GSAVMediaBackend.m \
 AVAsset.m \
 AVURLAsset.m \
 AVAssetTrack.m \

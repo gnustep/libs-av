@@ -10,6 +10,8 @@
 
 #import <AVFoundation/AVTime.h>
 #import <AVFoundation/AVError.h>
+#import <AVFoundation/GSAVMediaSettings.h>
+#import <AVFoundation/GSAVSampleBuffer.h>
 #import <AVFoundation/AVMediaFormat.h>
 #import <AVFoundation/AVAsset.h>
 #import <AVFoundation/AVURLAsset.h>
