@@ -152,3 +152,9 @@ playback with a dummy audio device and verify audio-device failure handling.
 
 See [Examples/README.md](Examples/README.md) for the AppKit video, MP3, and MIDI players,
 build instructions, and GUI smoke tests.
+
+## License
+
+The library is licensed under LGPL version 2 or later. The applications in
+`Examples/` are licensed under GPL version 3 or later. See
+[LICENSE.md](LICENSE.md) for scope and links to the full license texts.

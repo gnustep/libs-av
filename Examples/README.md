@@ -14,3 +14,9 @@ make -C Examples -j2
 
 Each directory contains its source, build rules, launcher, and smoke test.
 The launchers use the local framework without requiring installation.
+
+## License
+
+All applications and supporting files in this directory are licensed under
+GNU GPL version 3 or later. See [COPYING](../COPYING) for the full license text.
+The AVFoundation library is licensed separately under LGPL version 2 or later.

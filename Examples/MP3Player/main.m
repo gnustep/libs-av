@@ -1,4 +1,5 @@
 /* Copyright (C) 2026 Free Software Foundation, Inc.
+   SPDX-License-Identifier: GPL-3.0-or-later
    This example is free software under the GNU GPL, version 3 or later.
  */
 #import <AppKit/AppKit.h>

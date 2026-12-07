@@ -1,4 +1,5 @@
 # Copyright (C) 2022-2026 Free Software Foundation, Inc.
+# SPDX-License-Identifier: LGPL-2.0-or-later
 #
 # Author: Gregory John Casamento <greg.casamento@gmail.com>
 #
