@@ -12,6 +12,7 @@
 #import <Foundation/NSURL.h>
 #import <Foundation/NSData.h>
 #import <Foundation/NSError.h>
+#import <Foundation/NSDate.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
@@ -20,10 +21,13 @@
   NSURL *_url;
   NSData *_data;
   NSError *_error;
-  id _sound;
+  NSData *_pcm;
+  void *_playback;
+  unsigned int _device;
+  BOOL _audioInitialized;
   float _volume;
   int _numberOfLoops;
-  BOOL _playing;
+
 }
 
 - (id) initWithContentsOfURL: (NSURL *)url error: (NSError **)outError;
@@ -33,6 +37,11 @@
 - (void) pause;
 - (void) stop;
 - (BOOL) isPlaying;
+- (NSTimeInterval) duration;
+- (NSTimeInterval) currentTime;
+- (void) setCurrentTime: (NSTimeInterval)time;
+/* GNUstep extension: reports preparation and playback failures. */
+- (NSError *) error;
 - (NSURL *) url;
 - (NSData *) data;
 - (float) volume;

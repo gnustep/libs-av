@@ -133,7 +133,22 @@ Represents a single media track (audio, video, or subtitle).
 
 Playback classes for audio, video, and MIDI files.
 
+`AVAudioPlayer` decodes local audio files or `NSData` using the FFmpeg media
+backend and plays through SDL2 (detected by pkg-config). It supports duration,
+currentTime seeking, play/pause/stop, volume, and finite or infinite looping.
+Invalid sources fail initialization with an error; unavailable audio output
+makes prepareToPlay/play return NO (the GNUstep error accessor gives details).
+PCM is decoded synchronously into memory at initialization; long recordings
+can take substantial time and memory. Playback uses an audio callback and does
+not require AppKit or a running UI timer. Control methods should be called
+from one thread. Stop releases the device and preserves currentTime; seek to
+zero to restart. Delegate callbacks, metering, and playback-rate control are
+not implemented.
+
+Run `Tests/run-audio-player.sh` with FFmpeg and SDL2 available to exercise MP3
+playback with a dummy audio device and verify audio-device failure handling.
+
 ## Player examples
 
-See [Examples/README.md](Examples/README.md) for the AppKit video and MIDI players,
+See [Examples/README.md](Examples/README.md) for the AppKit video, MP3, and MIDI players,
 build instructions, and GUI smoke tests.

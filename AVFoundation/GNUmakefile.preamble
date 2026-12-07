@@ -36,3 +36,10 @@ ADDITIONAL_OBJCFLAGS += $(FFMPEG_MEDIA_CFLAGS) \
   -DAVFOUNDATION_HAVE_FFMPEG_MEDIA=1
 AVFoundation_LIBRARIES_DEPEND_UPON += $(FFMPEG_MEDIA_LIBS)
 endif
+
+# AVAudioPlayer owns its audio device; applications need no GUI audio backend.
+SDL_LIBS := $(shell pkg-config --libs sdl2 2>/dev/null)
+ifneq ($(SDL_LIBS),)
+ADDITIONAL_OBJCFLAGS += $(shell pkg-config --cflags sdl2) -DAVFOUNDATION_HAVE_SDL=1
+AVFoundation_LIBRARIES_DEPEND_UPON += $(SDL_LIBS)
+endif

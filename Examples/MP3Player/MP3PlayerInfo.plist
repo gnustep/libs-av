@@ -1,0 +1,15 @@
+{
+  ApplicationName = MP3Player;
+  ApplicationDescription = "GNUstep MP3 player example";
+  ApplicationRelease = "0.1";
+  NSPrincipalClass = NSApplication;
+  NSRole = Application;
+  NSTypes = (
+    {
+      NSName = MP3;
+      NSHumanReadableName = "MP3 file";
+      NSRole = Viewer;
+      NSUnixExtensions = (mp3);
+    }
+  );
+}
