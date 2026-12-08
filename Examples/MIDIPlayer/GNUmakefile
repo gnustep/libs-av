@@ -4,6 +4,8 @@ endif
 include $(GNUSTEP_MAKEFILES)/common.make
 APP_NAME = MIDIPlayer
 MIDIPlayer_OBJC_FILES = main.m
+MIDIPlayer_APPLICATION_ICON = MIDIPlayer.png
+MIDIPlayer_RESOURCE_FILES = MIDIPlayer.png
 ADDITIONAL_OBJCFLAGS += -I../..
 LOCAL_AV_LIBRARY = $(abspath ../../AVFoundation/AVFoundation.framework/Versions/0)
 ADDITIONAL_GUI_LIBS += -L$(LOCAL_AV_LIBRARY) -lAVFoundation

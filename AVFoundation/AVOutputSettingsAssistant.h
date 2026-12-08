@@ -19,8 +19,19 @@
 
 /** Unavailable until a media processing backend is integrated. */
 - (id) init;
+
+/**
+ * Returns an empty array because output settings discovery is not
+ * implemented.
+ */
 + (NSArray *) availableOutputSettingsPresets;
+
+/**
+ * Returns nil because output settings assistance for <var>preset</var> is
+ * not implemented.
+ */
 + (id) outputSettingsAssistantWithPreset: (NSString *)preset;
+
 @end
 
 #endif

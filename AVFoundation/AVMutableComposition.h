@@ -17,10 +17,24 @@
 
 @interface AVMutableComposition : AVComposition
 
+/**
+ * Returns an autoreleased mutable composition.
+ */
 + (id) composition;
+
+/**
+ * Adds and returns a track of <var>type</var>. A zero <var>trackID</var>
+ * selects an unused identifier. Returns nil for a nil type, a duplicate
+ * identifier, or exhausted identifiers.
+ */
 - (AVMutableCompositionTrack *) addMutableTrackWithMediaType: (NSString *)type
                                          preferredTrackID: (int)trackID;
+
+/**
+ * Removes <var>track</var> from the composition by identity.
+ */
 - (void) removeTrack: (AVCompositionTrack *)track;
+
 @end
 
 #endif

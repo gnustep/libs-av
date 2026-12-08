@@ -20,7 +20,16 @@
   NSArray * _connections;
 }
 
+/**
+ * Returns the capture connection for <var>mediaType</var>. Currently
+ * returns nil because no capture backend is available.
+ */
 - (id) connectionWithMediaType: (NSString *)mediaType;
+
+/**
+ * Returns the output's capture connections. The base implementation returns
+ * an empty array.
+ */
 - (NSArray *) connections;
 
 @end

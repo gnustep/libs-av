@@ -16,7 +16,11 @@
 
 @interface AVCaptureMultiCamSession : AVCaptureSession
 
+/**
+ * Returns NO because simultaneous camera capture is not implemented.
+ */
 + (BOOL) isMultiCamSupported;
+
 @end
 
 #endif

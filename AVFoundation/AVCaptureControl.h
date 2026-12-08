@@ -19,7 +19,14 @@
   BOOL _enabled;
 }
 
+/**
+ * Returns YES if the receiver is enabled.
+ */
 - (BOOL) isEnabled;
+
+/**
+ * Sets the enabled state to <var>enabled</var>.
+ */
 - (void) setEnabled: (BOOL)enabled;
 
 @end

@@ -20,7 +20,14 @@
   NSArray * _metadataObjectTypes;
 }
 
+/**
+ * Returns the requested types of metadata objects to capture.
+ */
 - (NSArray *) metadataObjectTypes;
+
+/**
+ * Sets the requested metadata object types to <var>value</var>.
+ */
 - (void) setMetadataObjectTypes: (NSArray *)value;
 
 @end

@@ -20,9 +20,26 @@
   BOOL _suppressesPlayerRendering;
 }
 
+/**
+ * Converts host time in seconds to item time. Currently returns
+ * kCMTimeInvalid because no time mapping is available.
+ */
 - (CMTime) itemTimeForHostTime: (NSTimeInterval)hostTime;
+
+/**
+ * Converts a Mach absolute timestamp to item time. Currently returns
+ * kCMTimeInvalid because no time mapping is available.
+ */
 - (CMTime) itemTimeForMachAbsoluteTime: (int64_t)absoluteTime;
+
+/**
+ * Returns the stored preference for suppressing the player's own rendering.
+ */
 - (BOOL) suppressesPlayerRendering;
+
+/**
+ * Sets the preference for suppressing player rendering to <var>value</var>.
+ */
 - (void) setSuppressesPlayerRendering: (BOOL)value;
 
 @end

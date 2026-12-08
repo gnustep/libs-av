@@ -1,4 +1,4 @@
-# Video Player
+# AVPlayer
 
 A small GNUstep AppKit application using this checkout's AVFoundation reader
 and `GSAVSampleBuffer` APIs. It displays decoded RGB frames in an aspect-fit
@@ -10,7 +10,7 @@ Build from the repository root with a configured GNUstep environment:
 ```sh
 make -j2
 make -C Examples -j2
-Examples/VideoPlayer/run-video-player.sh /path/to/movie.mp4
+Examples/AVPlayer/run-av-player.sh /path/to/movie.mp4
 ```
 
 Run without a filename to use the **Open…** button. **Play/Pause** controls
@@ -34,7 +34,7 @@ network streaming, and track selection are not implemented.
 With ffmpeg and Xvfb available, run the GUI smoke test:
 
 ```sh
-Examples/VideoPlayer/smoke-test.sh
+Examples/AVPlayer/smoke-test.sh
 ```
 
 It generates a test movie, uses SDL's dummy audio device, checks open/play/
@@ -43,7 +43,7 @@ audio hardware. To retain a snapshot when running a supplied test movie:
 
 ```sh
 PLAYER_SNAPSHOT=/tmp/frame.png \
-  Examples/VideoPlayer/run-video-player.sh movie.mp4 --smoke
+  Examples/AVPlayer/run-av-player.sh movie.mp4 --smoke
 ```
 
 The example source is licensed under GNU GPL version 3 or later.

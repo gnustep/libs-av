@@ -20,9 +20,19 @@
   NSArray * _devices;
 }
 
+/**
+ * Returns an autoreleased discovery session for the requested device types,
+ * media type, and position. No devices are currently discovered because no
+ * capture backend is available.
+ */
 + (id) discoverySessionWithDeviceTypes: (NSArray *)deviceTypes
                             mediaType: (NSString *)mediaType
                              position: (NSInteger)position;
+
+/**
+ * Returns the available capture devices. Currently returns an empty array
+ * because no capture backend is available.
+ */
 - (NSArray *) devices;
 
 @end

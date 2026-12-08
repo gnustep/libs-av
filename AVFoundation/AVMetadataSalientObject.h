@@ -19,6 +19,9 @@
   NSInteger _objectID;
 }
 
+/**
+ * Returns the identifier assigned to the salient object.
+ */
 - (NSInteger) objectID;
 
 @end

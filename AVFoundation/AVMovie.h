@@ -20,9 +20,24 @@
   AVURLAsset * _sourceAsset;
 }
 
+/**
+ * Returns an autoreleased movie initialized with <var>URL</var> and
+ * <var>options</var>.
+ */
 + (id) movieWithURL: (NSURL *)URL options: (NSDictionary *)options;
+
+/**
+ * Initializes a movie backed by a URL asset created with <var>URL</var> and
+ * <var>options</var>, adopting its tracks, metadata, duration, and
+ * playability.
+ */
 - (id) initWithURL: (NSURL *)URL options: (NSDictionary *)options;
+
+/**
+ * Returns the source URL.
+ */
 - (NSURL *) URL;
+
 @end
 
 #endif

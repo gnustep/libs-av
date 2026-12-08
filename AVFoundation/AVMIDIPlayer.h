@@ -45,22 +45,77 @@ typedef id AVMIDIPlayerCompletionHandler;
   BOOL _stopRequested;
 }
 
+/**
+ * Initializes and prepares a MIDI synthesizer with <var>inURL</var> and
+ * SoundFont <var>bankURL</var>. A nil bank URL searches for a default
+ * SoundFont. Returns nil and supplies <var>outError</var> when non-NULL on
+ * preparation failure. Audio device creation is deferred until playback.
+ */
 - (id) initWithContentsOfURL: (NSURL *)inURL
                 soundBankURL: (NSURL *)bankURL
                        error: (NSError **)outError;
+
+/**
+ * Initializes and prepares a MIDI synthesizer with <var>data</var> and
+ * SoundFont <var>bankURL</var>. A nil bank URL searches for a default
+ * SoundFont. Returns nil and supplies <var>outError</var> when non-NULL on
+ * preparation failure. Audio device creation is deferred until playback.
+ */
 - (id) initWithData: (NSData *)data
        soundBankURL: (NSURL *)bankURL
               error: (NSError **)outError;
+
+/**
+ * Prepares the playback resources, returning YES on success or NO on
+ * failure. Inspect -error for failure details.
+ */
 - (BOOL) prepareToPlay;
+
+/**
+ * Starts MIDI playback, preparing resources if needed. Stores
+ * <var>completionHandler</var>; this implementation does not invoke the
+ * stored handler. Inspect -error if playback fails.
+ */
 - (void) play: (AVMIDIPlayerCompletionHandler)completionHandler;
+
+/**
+ * Stops playback.
+ */
 - (void) stop;
 
+/**
+ * Returns YES while playback is active.
+ */
 - (BOOL) isPlaying;
+
+/**
+ * Returns the most recent operation error, or nil if no error is recorded.
+ */
 - (NSError *) error;
+
+/**
+ * Returns the audio duration in seconds.
+ */
 - (NSTimeInterval) duration;
+
+/**
+ * Returns the current MIDI playback position in seconds.
+ */
 - (NSTimeInterval) currentPosition;
+
+/**
+ * Seeks to <var>position</var>, expressed in seconds.
+ */
 - (void) setCurrentPosition: (NSTimeInterval)position;
+
+/**
+ * Returns the playback rate multiplier; 1.0 represents normal speed.
+ */
 - (float) rate;
+
+/**
+ * Sets the playback rate multiplier to <var>rate</var>.
+ */
 - (void) setRate: (float)rate;
 
 @end

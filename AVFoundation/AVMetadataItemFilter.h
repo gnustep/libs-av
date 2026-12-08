@@ -16,7 +16,11 @@
 
 @interface AVMetadataItemFilter : NSObject
 
+/**
+ * Returns an autoreleased metadata filter for sharing.
+ */
 + (id) metadataItemFilterForSharing;
+
 @end
 
 #endif

@@ -21,12 +21,29 @@
   AVAsset * _asset;
 }
 
+/**
+ * Initializes the receiver with <var>asset</var>.
+ */
 - (id) initWithAsset: (AVAsset *)asset;
+
+/**
+ * Returns the asset associated with the receiver.
+ */
 - (AVAsset *) asset;
+
+/**
+ * Returns the group's default option. If none exists and empty selection is
+ * disallowed, returns the first playable option; otherwise returns nil.
+ */
 - (AVMediaSelectionOption *) selectedMediaOptionInMediaSelectionGroup:
   (AVMediaSelectionGroup *)group;
+
+/**
+ * Returns YES when <var>group</var> is non-nil.
+ */
 - (BOOL) mediaSelectionCriteriaCanBeAppliedAutomaticallyToMediaSelectionGroup:
   (AVMediaSelectionGroup *)group;
+
 @end
 
 #endif

@@ -20,6 +20,9 @@
   NSArray * _sourceTimeRanges;
 }
 
+/**
+ * Returns the source time ranges for this encoding pass.
+ */
 - (NSArray *) sourceTimeRanges;
 
 @end

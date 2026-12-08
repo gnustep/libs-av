@@ -22,11 +22,33 @@
   AVAssetCache *_assetCache;
 }
 
+/**
+ * Returns the supported audiovisual filename extensions.
+ */
 + (NSArray *) audiovisualTypes;
+
+/**
+ * Returns the supported audiovisual MIME types.
+ */
 + (NSArray *) audiovisualMIMETypes;
+
+/**
+ * Returns YES if the MIME type portion of <var>extendedMIMEType</var> is
+ * supported. Parameters after the semicolon are ignored.
+ */
 + (BOOL) isPlayableExtendedMIMEType: (NSString *)extendedMIMEType;
 
+/**
+ * Initializes an asset retaining <var>URL</var> and synchronously inspects
+ * available media for tracks, duration, and metadata. The
+ * <var>options</var> argument is currently ignored. Inspect -isPlayable to
+ * determine playability.
+ */
 - (id) initWithURL: (NSURL *)URL options: (NSDictionary *)options;
+
+/**
+ * Returns the source URL.
+ */
 - (NSURL *) URL;
 /** Returns the local file cache, or nil when no local media is available. */
 - (AVAssetCache *) assetCache;

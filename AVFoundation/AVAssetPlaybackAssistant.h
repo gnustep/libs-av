@@ -20,7 +20,13 @@
 
 /** Unavailable until a media processing backend is integrated. */
 - (id) init;
+
+/**
+ * Returns nil because playback assistance for <var>asset</var> is not
+ * implemented.
+ */
 + (id) assetPlaybackAssistantWithAsset: (AVAsset *)asset;
+
 @end
 
 #endif

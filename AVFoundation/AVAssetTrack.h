@@ -25,11 +25,27 @@
   CMTime _timeRangeDuration;
 }
 
+/**
+ * Initializes a track with <var>mediaType</var>, <var>trackID</var>, and
+ * <var>naturalTimeScale</var> time units per second.
+ */
 - (id) initWithMediaType: (NSString *)mediaType
                  trackID: (int)trackID
          naturalTimeScale: (CMTimeScale)naturalTimeScale;
+
+/**
+ * Returns the media type identifier, such as AVMediaTypeAudio.
+ */
 - (NSString *) mediaType;
+
+/**
+ * Returns the identifier of the media track.
+ */
 - (int) trackID;
+
+/**
+ * Returns the number of time units per second used by the track.
+ */
 - (CMTimeScale) naturalTimeScale;
 
 @end

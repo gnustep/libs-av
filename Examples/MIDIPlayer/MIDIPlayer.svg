@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"
+     viewBox="0 0 128 128">
+  <title>MIDIPlayer application icon</title>
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1">
+      <stop stop-color="#d8a650"/>
+      <stop offset="1" stop-color="#926021"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#f1f5f8"/>
+      <stop offset="1" stop-color="#7c8b98"/>
+    </linearGradient>
+  </defs>
+  <rect x="9" y="12" width="110" height="110" rx="22"
+        fill="#101b29" opacity=".22"/>
+  <rect x="8" y="7" width="112" height="112" rx="22"
+        fill="url(#rim)" stroke="#344250" stroke-width="2"/>
+  <rect x="13" y="12" width="102" height="102" rx="17"
+        fill="url(#tile)" stroke="#ffffff" stroke-opacity=".5"/>
+
+  <rect x="25" y="30" width="78" height="66" rx="7" fill="#17232b"/>
+  <rect x="30" y="36" width="68" height="12" rx="3" fill="#65451f"/>
+  <circle cx="36" cy="42" r="2" fill="#ffdc79"/>
+  <path d="M73 42h18" stroke="#ffdc79" stroke-width="3"/>
+  <rect x="30" y="53" width="68" height="37" rx="3" fill="#fff9e8"/>
+  <path d="M43.6 54v35m13.6-35v35m13.6-35v35m13.6-35v35"
+        stroke="#b9ad99" stroke-width="1.5"/>
+  <path d="M43.6 53v20m13.6-20v20m27.2-20v20"
+        stroke="#17232b" stroke-width="8"/>
+</svg>

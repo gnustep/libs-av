@@ -23,11 +23,37 @@
   id _value;
 }
 
+/**
+ * Initializes a metadata item with <var>key</var>, its <var>keySpace</var>,
+ * and <var>value</var>.
+ */
 - (id) initWithKey: (id)key keySpace: (NSString *)keySpace value: (id)value;
+
+/**
+ * Returns the metadata key.
+ */
 - (id) key;
+
+/**
+ * Returns the namespace that defines the metadata key.
+ */
 - (NSString *) keySpace;
+
+/**
+ * Returns the metadata value.
+ */
 - (id) value;
+
+/**
+ * Returns the result of sending stringValue to the value when supported;
+ * otherwise returns its description.
+ */
 - (NSString *) stringValue;
+
+/**
+ * Returns the value if it is an NSNumber, or nil otherwise. Does not parse
+ * numeric strings.
+ */
 - (NSNumber *) numberValue;
 
 @end

@@ -22,9 +22,22 @@
   CMTimeRange _timeRange;
 }
 
+/**
+ * Initializes a timed metadata group with <var>items</var> and their
+ * <var>timeRange</var>.
+ */
 - (id) initWithItems: (NSArray *)items timeRange: (CMTimeRange)timeRange;
+
+/**
+ * Returns the items in their stored order.
+ */
 - (NSArray *) items;
+
+/**
+ * Returns the time range to which the receiver applies.
+ */
 - (CMTimeRange) timeRange;
+
 @end
 
 #endif

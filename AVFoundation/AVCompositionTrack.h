@@ -20,7 +20,11 @@
   NSArray * _segments;
 }
 
+/**
+ * Returns the track's composition segments.
+ */
 - (NSArray *) segments;
+
 @end
 
 #endif

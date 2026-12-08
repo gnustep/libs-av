@@ -19,7 +19,13 @@
 
 /** Unavailable until a DRM backend is integrated. */
 - (id) init;
+
+/**
+ * Returns nil because content key sessions for <var>keySystem</var> require
+ * an unavailable DRM backend.
+ */
 + (id) contentKeySessionWithKeySystem: (NSString *)keySystem;
+
 @end
 
 #endif

@@ -22,10 +22,26 @@
   AVAudioChannelCount _channelCount;
 }
 
+/**
+ * Initializes a standard floating-point PCM format with
+ * <var>sampleRate</var> in hertz and <var>channels</var> audio channels.
+ */
 - (id) initStandardFormatWithSampleRate: (double)sampleRate
                                channels: (AVAudioChannelCount)channels;
+
+/**
+ * Returns the audio sample rate in hertz.
+ */
 - (double) sampleRate;
+
+/**
+ * Returns the number of audio channels.
+ */
 - (AVAudioChannelCount) channelCount;
+
+/**
+ * Returns the audio format settings dictionary.
+ */
 - (NSDictionary *) settings;
 
 @end

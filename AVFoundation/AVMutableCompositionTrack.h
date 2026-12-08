@@ -16,7 +16,11 @@
 
 @interface AVMutableCompositionTrack : AVCompositionTrack
 
+/**
+ * Sets the composition track segments to <var>segments</var>.
+ */
 - (void) setSegments: (NSArray *)segments;
+
 @end
 
 #endif

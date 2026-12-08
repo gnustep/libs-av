@@ -15,6 +15,20 @@ A GNUstep implementation of the AVFoundation library, based on FFmpeg (libavform
 make
 ```
 
+## Documentation
+
+Generate the API reference with GNUstep's `autogsdoc` tool:
+
+```bash
+make documentation
+```
+
+You can also run `make -C Documentation` directly. Open
+`Documentation/AVFoundation/AVFoundation.html` for the framework overview
+and API index. Generated HTML, gsdoc files, and indexes stay under
+`Documentation/AVFoundation/`. Run `make -C Documentation clean` to remove
+them while preserving the hand-written framework introduction.
+
 ## Supported Formats
 
 **Audio**: aac, aif, aiff, caf, m4a, mp3, wav  

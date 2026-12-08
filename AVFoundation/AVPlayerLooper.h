@@ -20,8 +20,14 @@
 
 /** Unavailable until the required backend is integrated. */
 - (id) init;
+
+/**
+ * Returns nil because automatic looping with <var>player</var> and
+ * <var>item</var> requires an unavailable playback backend.
+ */
 + (id) playerLooperWithPlayer: (AVQueuePlayer *)player
                 templateItem: (AVPlayerItem *)item;
+
 @end
 
 #endif

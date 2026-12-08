@@ -20,7 +20,14 @@
   NSDictionary * _videoSettings;
 }
 
+/**
+ * Returns the video output settings dictionary.
+ */
 - (NSDictionary *) videoSettings;
+
+/**
+ * Sets the video output settings dictionary to <var>value</var>.
+ */
 - (void) setVideoSettings: (NSDictionary *)value;
 
 @end

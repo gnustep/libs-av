@@ -20,7 +20,14 @@
   AVMediaDataStorage * _defaultMediaDataStorage;
 }
 
+/**
+ * Returns the default storage for newly written movie media.
+ */
 - (AVMediaDataStorage *) defaultMediaDataStorage;
+
+/**
+ * Sets the default movie media storage to <var>value</var>.
+ */
 - (void) setDefaultMediaDataStorage: (AVMediaDataStorage *)value;
 
 @end

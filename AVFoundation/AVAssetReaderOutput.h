@@ -22,9 +22,28 @@
   BOOL _alwaysCopiesSampleData;
 }
 
+/**
+ * Returns the media type identifier, such as AVMediaTypeAudio.
+ */
 - (NSString *) mediaType;
+
+/**
+ * Returns the sample copying preference. Returned samples remain valid
+ * independently of the reader.
+ */
 - (BOOL) alwaysCopiesSampleData;
+
+/**
+ * Stores <var>copies</var> as the sample copying preference. Samples always
+ * retain their underlying storage in this implementation.
+ */
 - (void) setAlwaysCopiesSampleData: (BOOL)copies;
+
+/**
+ * Returns the next retained sample, or nil at end of input or on failure.
+ * The caller must release the sample. Inspect the reader's status and error
+ * to distinguish completion from failure.
+ */
 - (GSAVSampleBuffer *) copyNextSampleBuffer;
 
 @end

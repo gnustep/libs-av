@@ -21,11 +21,30 @@
   id _defaultInput;
 }
 
+/**
+ * Returns an autoreleased input group initialized with <var>inputs</var>
+ * and <var>defaultInput</var>. A non-nil default must belong to the inputs.
+ */
 + (id) assetWriterInputGroupWithInputs: (NSArray *)inputs
                          defaultInput: (id)defaultInput;
+
+/**
+ * Initializes a group by copying <var>inputs</var> and retaining
+ * <var>defaultInput</var>. Raises NSInvalidArgumentException if a non-nil
+ * default is not in the group.
+ */
 - (id) initWithInputs: (NSArray *)inputs defaultInput: (id)defaultInput;
+
+/**
+ * Returns the inputs associated with the receiver.
+ */
 - (NSArray *) inputs;
+
+/**
+ * Returns the default writer input, or nil if none was specified.
+ */
 - (id) defaultInput;
+
 @end
 
 #endif

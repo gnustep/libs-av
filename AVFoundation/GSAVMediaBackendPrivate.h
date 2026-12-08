@@ -29,10 +29,26 @@ GSAVSampleBuffer *GSAVCreateID3Sample(NSData *data, CMTime time);
   BOOL _atEnd;
 }
 
+/**
+ * Opens stream <var>index</var> of <var>URL</var> for the requested
+ * <var>range</var>. Nil <var>settings</var> requests compressed packets; a
+ * dictionary requests decoding. Returns nil and supplies <var>error</var>
+ * when non-NULL on failure.
+ */
 - (id) initWithURL: (NSURL *)URL streamIndex: (int)index
           settings: (NSDictionary *)settings timeRange: (CMTimeRange)range
              error: (NSError **)error;
+
+/**
+ * Returns the next retained media sample, or nil at end of input or on
+ * failure. Supplies <var>error</var> when non-NULL on failure. The caller
+ * must release a returned sample.
+ */
 - (GSAVSampleBuffer *) copyNextSampleWithError: (NSError **)error;
+
+/**
+ * Returns YES once the decoder has reached the end of its input range.
+ */
 - (BOOL) atEnd;
 
 @end
@@ -46,13 +62,37 @@ GSAVSampleBuffer *GSAVCreateID3Sample(NSData *data, CMTime time);
   CMTime _sessionStart;
 }
 
+/**
+ * Opens a muxer for <var>URL</var> and <var>fileType</var> using parallel
+ * <var>mediaTypes</var> and <var>settings</var> arrays. Returns nil and
+ * supplies <var>error</var> when non-NULL on failure.
+ */
 - (id) initWithURL: (NSURL *)URL fileType: (NSString *)fileType
       mediaTypes: (NSArray *)mediaTypes settings: (NSArray *)settings
            error: (NSError **)error;
+
+/**
+ * Sets the source timestamp origin to <var>time</var>.
+ */
 - (void) setSessionStart: (CMTime)time;
+
+/**
+ * Returns YES if input <var>index</var> can accept another sample.
+ */
 - (BOOL) canAcceptInput: (NSUInteger)index;
+
+/**
+ * Appends <var>sample</var> to input <var>index</var>. Returns NO for
+ * backpressure or failure, supplying <var>error</var> when non-NULL on
+ * failure.
+ */
 - (BOOL) appendSample: (GSAVSampleBuffer *)sample input: (NSUInteger)index
                error: (NSError **)error;
+
+/**
+ * Flushes encoded data and completes the destination file. Returns YES on
+ * success, or NO and supplies <var>error</var> when non-NULL on failure.
+ */
 - (BOOL) finishWithError: (NSError **)error;
 
 @end

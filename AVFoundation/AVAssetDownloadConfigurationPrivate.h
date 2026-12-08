@@ -14,7 +14,14 @@
 
 @interface AVAssetDownloadConfiguration (Private)
 
+/**
+ * Returns the asset retained by the download configuration.
+ */
 - (AVURLAsset *) _downloadAsset;
+
+/**
+ * Returns the copied download title.
+ */
 - (NSString *) _downloadTitle;
 
 @end

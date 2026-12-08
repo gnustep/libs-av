@@ -21,7 +21,16 @@
   NSURL * _URL;
 }
 
+/**
+ * Initializes a media storage descriptor with a copy of <var>URL</var>. The
+ * <var>options</var> argument is currently ignored; this method does not
+ * open the file.
+ */
 - (id) initWithURL: (NSURL *)URL options: (NSDictionary *)options;
+
+/**
+ * Returns the source URL.
+ */
 - (NSURL *) URL;
 
 @end

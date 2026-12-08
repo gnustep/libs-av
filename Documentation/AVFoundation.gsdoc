@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<!DOCTYPE gsdoc PUBLIC "-//GNUstep//DTD gsdoc 1.0.3//EN"
+  "http://www.gnustep.org/gsdoc-1_0_3.xml">
+<!--
+  Copyright (C) 2026 Free Software Foundation, Inc.
+  SPDX-License-Identifier: LGPL-2.0-or-later
+  Author: Gregory Casamento <greg.casamento@gmail.com>
+-->
+<gsdoc base="AVFoundation">
+  <head>
+    <title>GNUstep AVFoundation Framework</title>
+    <author name="Gregory Casamento">
+      <email address="greg.casamento@gmail.com" />
+    </author>
+    <copy>2022-2026 Free Software Foundation, Inc.</copy>
+  </head>
+  <body>
+    <chapter>
+      <heading>GNUstep AVFoundation</heading>
+      <p>
+        GNUstep AVFoundation is a free software framework implementing
+        AVFoundation APIs for inspecting, playing, reading, and writing
+        audiovisual media. This reference describes the public classes,
+        protocols, functions, types, and constants provided by the framework.
+      </p>
+      <section>
+        <heading>Media support</heading>
+        <p>
+          The framework uses FFmpeg for media input, output, and decoding,
+          SDL2 for audio player output, and optional FluidSynth support for
+          MIDI playback. Available functionality depends on the backends
+          enabled when the framework is built.
+        </p>
+        <p>
+          Start with <ref type="class" id="AVURLAsset">AVURLAsset</ref>
+          to inspect media tracks, duration, and metadata. Use
+          <ref type="class" id="AVAudioPlayer">AVAudioPlayer</ref>
+          for audio playback and
+          <ref type="class" id="AVMIDIPlayer">AVMIDIPlayer</ref>
+          for MIDI playback. The asset reader, writer, image generator, and
+          export session classes provide media processing operations.
+        </p>
+      </section>
+      <section>
+        <heading>Compatibility and limitations</heading>
+        <p>
+          This implementation is incomplete. Some interfaces provide data
+          models or placeholder behavior, and operations requiring an
+          unavailable backend may return an error or raise an exception.
+          Consult the individual method descriptions for supported behavior,
+          ownership requirements, and implementation limitations.
+        </p>
+        <p>
+          GNUstep media samples use
+          <ref type="class" id="GSAVSampleBuffer">GSAVSampleBuffer</ref>;
+          these objects are not CoreMedia sample buffers or CoreVideo pixel
+          buffers and do not provide their binary interfaces.
+        </p>
+      </section>
+      <section>
+        <heading>License</heading>
+        <p>
+          The framework is distributed under the GNU Lesser General Public
+          License, version 2 or later.
+        </p>
+      </section>
+    </chapter>
+    <back>
+      <chapter>
+        <heading>API Documentation</heading>
+        <list>
+          <item><uref url="Functions.html">Functions and Macros</uref></item>
+          <item>
+            <uref url="TypesAndConstants.html">Types and Constants</uref>
+          </item>
+        </list>
+      </chapter>
+      <index scope="project" type="class" />
+      <index scope="project" type="protocol" />
+    </back>
+  </body>
+</gsdoc>

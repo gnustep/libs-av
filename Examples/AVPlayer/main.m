@@ -131,7 +131,7 @@ ClockTime(void)
   NSButton *open;
   NSMenu *menu;
   NSArray *args = [[NSProcessInfo processInfo] arguments];
-  menu = AUTORELEASE([[NSMenu alloc] initWithTitle: @"VideoPlayer"]);
+  menu = AUTORELEASE([[NSMenu alloc] initWithTitle: @"AVPlayer"]);
   [menu addItemWithTitle: @"Open…" action: @selector(open:)
           keyEquivalent: @"o"];
   [menu addItemWithTitle: @"Play/Pause" action: @selector(toggle:)
@@ -145,7 +145,7 @@ ClockTime(void)
       | NSResizableWindowMask | NSMiniaturizableWindowMask
     backing: NSBackingStoreBuffered defer: NO];
   [_window setReleasedWhenClosed: NO];
-  [_window setTitle: @"GNUstep Video Player"];
+  [_window setTitle: @"GNUstep AVPlayer"];
   [_window setMinSize: NSMakeSize(480, 320)];
   content = [_window contentView];
   _view = [[VideoView alloc] initWithFrame: NSMakeRect(0, 64, 800, 456)];

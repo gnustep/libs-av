@@ -16,10 +16,26 @@
 
 @interface AVMutableVideoCompositionInstruction : AVVideoCompositionInstruction
 
+/**
+ * Returns an autoreleased mutable video composition instruction.
+ */
 + (id) videoCompositionInstruction;
+
+/**
+ * Sets the applicable time range to <var>range</var>.
+ */
 - (void) setTimeRange: (CMTimeRange)range;
+
+/**
+ * Sets the postprocessing preference to <var>enabled</var>.
+ */
 - (void) setEnablePostProcessing: (BOOL)enabled;
+
+/**
+ * Sets the video layer instructions to <var>instructions</var>.
+ */
 - (void) setLayerInstructions: (NSArray *)instructions;
+
 @end
 
 #endif

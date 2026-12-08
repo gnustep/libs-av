@@ -20,7 +20,11 @@
   NSArray * _inputParameters;
 }
 
+/**
+ * Returns the audio mixing parameters for the input tracks.
+ */
 - (NSArray *) inputParameters;
+
 @end
 
 #endif

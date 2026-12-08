@@ -20,6 +20,9 @@
   CMTime _timestamp;
 }
 
+/**
+ * Returns the synchronization timestamp.
+ */
 - (CMTime) timestamp;
 
 @end

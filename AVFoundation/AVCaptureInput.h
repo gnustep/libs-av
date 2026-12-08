@@ -20,6 +20,10 @@
   NSArray * _ports;
 }
 
+/**
+ * Returns the capture input ports. The base implementation returns an empty
+ * array.
+ */
 - (NSArray *) ports;
 
 @end

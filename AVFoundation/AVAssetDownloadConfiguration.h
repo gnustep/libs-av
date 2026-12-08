@@ -37,15 +37,57 @@
 + (id) downloadConfigurationWithAsset: (AVURLAsset *)asset
                                title: (NSString *)title;
 
+/**
+ * Returns the artwork data associated with the download configuration.
+ */
 - (NSData *) artworkData;
+
+/**
+ * Sets the download artwork data to <var>data</var>.
+ */
 - (void) setArtworkData: (NSData *)data;
+
+/**
+ * Returns the primary content configuration for the download.
+ */
 - (AVAssetDownloadContentConfiguration *) primaryContentConfiguration;
+
+/**
+ * Returns the auxiliary content configurations for the download.
+ */
 - (NSArray *) auxiliaryContentConfigurations;
+
+/**
+ * Sets the auxiliary content configurations to <var>configurations</var>.
+ */
 - (void) setAuxiliaryContentConfigurations: (NSArray *)configurations;
+
+/**
+ * Returns YES if auxiliary content optimization is requested.
+ */
 - (BOOL) optimizesAuxiliaryContentConfigurations;
+
+/**
+ * Sets the auxiliary content optimization preference to
+ * <var>optimizes</var>.
+ */
 - (void) setOptimizesAuxiliaryContentConfigurations: (BOOL)optimizes;
+
+/**
+ * Returns YES if downloading interstitial assets is requested.
+ */
 - (BOOL) downloadsInterstitialAssets;
+
+/**
+ * Sets the interstitial asset download preference to <var>downloads</var>.
+ */
 - (void) setDownloadsInterstitialAssets: (BOOL)downloads;
+
+/**
+ * Copies <var>criteria</var> for <var>mediaCharacteristic</var>; nil
+ * criteria removes the entry. A nil media characteristic raises
+ * NSInvalidArgumentException.
+ */
 - (void) setInterstitialMediaSelectionCriteria: (NSArray *)criteria
                       forMediaCharacteristic: (NSString *)mediaCharacteristic;
 

@@ -17,8 +17,18 @@
 
 @interface AVCaptureDeviceInput : AVCaptureInput
 
+/**
+ * Returns nil and supplies an unsupported-backend error through
+ * <var>error</var> when non-NULL; device capture is not implemented.
+ */
 + (id) deviceInputWithDevice: (id)device error: (NSError **)error;
+
+/**
+ * Returns nil and supplies an unsupported-backend error through
+ * <var>error</var> when non-NULL; device capture is not implemented.
+ */
 - (id) initWithDevice: (id)device error: (NSError **)error;
+
 @end
 
 #endif

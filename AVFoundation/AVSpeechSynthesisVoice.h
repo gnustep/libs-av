@@ -17,9 +17,23 @@
 
 @interface AVSpeechSynthesisVoice : NSObject
 
+/**
+ * Returns an empty array because no speech synthesis backend is available.
+ */
 + (NSArray *) speechVoices;
+
+/**
+ * Returns nil because voice lookup for <var>language</var> requires an
+ * unavailable speech synthesis backend.
+ */
 + (id) voiceWithLanguage: (NSString *)language;
+
+/**
+ * Returns nil because voice lookup for <var>identifier</var> requires an
+ * unavailable speech synthesis backend.
+ */
 + (id) voiceWithIdentifier: (NSString *)identifier;
+
 @end
 
 #endif

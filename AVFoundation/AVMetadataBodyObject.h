@@ -19,6 +19,9 @@
   NSInteger _bodyID;
 }
 
+/**
+ * Returns the identifier assigned to the detected body.
+ */
 - (NSInteger) bodyID;
 
 @end

@@ -31,11 +31,35 @@ typedef enum
   NSError *_error;
 }
 
+/**
+ * Returns an autoreleased player item for <var>asset</var>.
+ */
 + (id) playerItemWithAsset: (AVAsset *)asset;
+
+/**
+ * Returns an autoreleased player item backed by a URL asset for
+ * <var>URL</var>.
+ */
 + (id) playerItemWithURL: (NSURL *)URL;
+
+/**
+ * Initializes the receiver with <var>asset</var>.
+ */
 - (id) initWithAsset: (AVAsset *)asset;
+
+/**
+ * Returns the asset associated with the receiver.
+ */
 - (AVAsset *) asset;
+
+/**
+ * Returns the receiver's current processing or playback status.
+ */
 - (AVPlayerItemStatus) status;
+
+/**
+ * Returns the most recent operation error, or nil if no error is recorded.
+ */
 - (NSError *) error;
 
 @end

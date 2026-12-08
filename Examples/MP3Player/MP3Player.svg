@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"
+     viewBox="0 0 128 128">
+  <title>MP3Player application icon</title>
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1">
+      <stop stop-color="#55b6b4"/>
+      <stop offset="1" stop-color="#216776"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#f1f5f8"/>
+      <stop offset="1" stop-color="#7c8b98"/>
+    </linearGradient>
+  </defs>
+  <rect x="9" y="12" width="110" height="110" rx="22"
+        fill="#101b29" opacity=".22"/>
+  <rect x="8" y="7" width="112" height="112" rx="22"
+        fill="url(#rim)" stroke="#344250" stroke-width="2"/>
+  <rect x="13" y="12" width="102" height="102" rx="17"
+        fill="url(#tile)" stroke="#ffffff" stroke-opacity=".5"/>
+
+  <path d="M32 72V60a32 32 0 0 1 64 0v12"
+        fill="none" stroke="#172b38" stroke-width="13"/>
+  <path d="M32 63v-3a32 32 0 0 1 64 0v3"
+        fill="none" stroke="#e0f6f3" stroke-width="7"/>
+  <rect x="25" y="63" width="17" height="29" rx="7" fill="#172b38"/>
+  <rect x="86" y="63" width="17" height="29" rx="7" fill="#172b38"/>
+  <rect x="29" y="65" width="8" height="23" rx="4" fill="#e0f6f3"/>
+  <rect x="91" y="65" width="8" height="23" rx="4" fill="#e0f6f3"/>
+  <path d="M52 72v12m8-19v26m8-30v34m8-23v12"
+        stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</svg>

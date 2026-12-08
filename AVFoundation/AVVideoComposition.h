@@ -25,9 +25,24 @@
   float _renderScale;
 }
 
+/**
+ * Returns the video composition instructions in their stored order.
+ */
 - (NSArray *) instructions;
+
+/**
+ * Returns the duration of a composed video frame.
+ */
 - (CMTime) frameDuration;
+
+/**
+ * Returns the dimensions of the video composition output.
+ */
 - (NSSize) renderSize;
+
+/**
+ * Returns the rendering scale factor.
+ */
 - (float) renderScale;
 
 @end

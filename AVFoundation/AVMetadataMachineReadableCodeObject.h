@@ -21,7 +21,14 @@
   NSString * _stringValue;
 }
 
+/**
+ * Returns the detected code's corner points.
+ */
 - (NSArray *) corners;
+
+/**
+ * Returns the value as a string when a string representation is available.
+ */
 - (NSString *) stringValue;
 
 @end

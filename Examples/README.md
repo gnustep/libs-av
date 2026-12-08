@@ -8,7 +8,7 @@ make -j2
 make -C Examples -j2
 ```
 
-- [VideoPlayer](VideoPlayer/README.md): video and audio playback, with seeking.
+- [AVPlayer](AVPlayer/README.md): video and audio playback, with seeking.
 - [MP3Player](MP3Player/README.md): MP3 playback through AVAudioPlayer, with seeking and volume.
 - [MIDIPlayer](MIDIPlayer/README.md): MIDI playback through AVMIDIPlayer.
 

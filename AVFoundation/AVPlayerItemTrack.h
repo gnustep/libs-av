@@ -22,13 +22,41 @@
   NSString * _videoFieldMode;
 }
 
+/**
+ * Initializes an enabled player item track retaining <var>track</var>.
+ */
 - (id) initWithAssetTrack: (AVAssetTrack *)track;
+
+/**
+ * Returns the asset track represented by this player item track.
+ */
 - (AVAssetTrack *) assetTrack;
+
+/**
+ * Returns YES if the receiver is enabled.
+ */
 - (BOOL) isEnabled;
+
+/**
+ * Sets the enabled state to <var>enabled</var>.
+ */
 - (void) setEnabled: (BOOL)enabled;
+
+/**
+ * Returns the video field handling mode.
+ */
 - (NSString *) videoFieldMode;
+
+/**
+ * Sets the video field handling mode to <var>mode</var>.
+ */
 - (void) setVideoFieldMode: (NSString *)mode;
+
+/**
+ * Returns the current video frame rate. This implementation returns zero.
+ */
 - (float) currentVideoFrameRate;
+
 @end
 
 #endif

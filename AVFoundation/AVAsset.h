@@ -30,12 +30,34 @@ extern "C" {
   BOOL _playable;
 }
 
+/**
+ * Returns an autoreleased URL asset for <var>URL</var>.
+ */
 + (id) assetWithURL: (NSURL *)URL;
 
+/**
+ * Returns the duration as a CMTime value.
+ */
 - (CMTime) duration;
+
+/**
+ * Returns YES if the asset was determined to contain playable media.
+ */
 - (BOOL) isPlayable;
+
+/**
+ * Returns the asset's media tracks as AVAssetTrack objects.
+ */
 - (NSArray *) tracks;
+
+/**
+ * Returns the asset tracks whose media type matches <var>mediaType</var>.
+ */
 - (NSArray *) tracksWithMediaType: (NSString *)mediaType;
+
+/**
+ * Returns metadata items in the common metadata key space.
+ */
 - (NSArray *) commonMetadata;
 
 @end

@@ -16,6 +16,10 @@
 
 @interface AVAssetCache (Private)
 
+/**
+ * Initializes a local cache record with <var>URL</var> and the offline
+ * <var>playable</var> flag.
+ */
 - (id) _initWithURL: (NSURL *)URL playable: (BOOL)playable;
 
 @end

@@ -16,10 +16,26 @@
 
 @interface AVMutableMetadataItem : AVMetadataItem
 
+/**
+ * Returns an autoreleased mutable metadata item.
+ */
 + (id) metadataItem;
+
+/**
+ * Sets the metadata key to <var>key</var>.
+ */
 - (void) setKey: (id)key;
+
+/**
+ * Sets the metadata key namespace to <var>keySpace</var>.
+ */
 - (void) setKeySpace: (NSString *)keySpace;
+
+/**
+ * Sets the metadata value to <var>value</var>.
+ */
 - (void) setValue: (id)value;
+
 @end
 
 #endif

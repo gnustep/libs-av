@@ -23,12 +23,27 @@
   NSMutableArray * _ramps;
 }
 
+/**
+ * Returns the identifier of the media track.
+ */
 - (CMPersistentTrackID) trackID;
+
+/**
+ * Returns the time and pitch processing algorithm identifier.
+ */
 - (NSString *) audioTimePitchAlgorithm;
+
+/**
+ * Returns YES if a stored ramp contains <var>time</var>, filling each non-
+ * NULL output pointer with its start volume, end volume, and time range.
+ * The most recently added matching ramp wins. Returns NO without changing
+ * outputs if no ramp matches.
+ */
 - (BOOL) getVolumeRampForTime: (CMTime)time
                  startVolume: (float *)startVolume
                    endVolume: (float *)endVolume
                    timeRange: (CMTimeRange *)timeRange;
+
 @end
 
 #endif

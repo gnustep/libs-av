@@ -23,12 +23,39 @@
   float **_floatChannelData;
 }
 
+/**
+ * Allocates separate floating-point channel buffers for <var>format</var>
+ * with space for <var>frameCapacity</var> frames. Returns nil if allocation
+ * fails.
+ */
 - (id) initWithPCMFormat: (AVAudioFormat *)format
            frameCapacity: (AVAudioFrameCount)frameCapacity;
+
+/**
+ * Returns the receiver's format description.
+ */
 - (AVAudioFormat *) format;
+
+/**
+ * Returns the maximum number of audio frames the buffer can hold.
+ */
 - (AVAudioFrameCount) frameCapacity;
+
+/**
+ * Returns the number of valid audio frames currently in the buffer.
+ */
 - (AVAudioFrameCount) frameLength;
+
+/**
+ * Sets the valid frame count to <var>frameLength</var>, clamped to the
+ * buffer's capacity.
+ */
 - (void) setFrameLength: (AVAudioFrameCount)frameLength;
+
+/**
+ * Returns buffer-owned pointers to separate floating-point channel arrays.
+ * The pointers remain valid only while the buffer exists.
+ */
 - (float **) floatChannelData;
 
 @end

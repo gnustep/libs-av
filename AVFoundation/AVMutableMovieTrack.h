@@ -20,7 +20,14 @@
   AVMediaDataStorage * _mediaDataStorage;
 }
 
+/**
+ * Returns the media storage associated with this movie track.
+ */
 - (AVMediaDataStorage *) mediaDataStorage;
+
+/**
+ * Sets the movie track media storage to <var>value</var>.
+ */
 - (void) setMediaDataStorage: (AVMediaDataStorage *)value;
 
 @end

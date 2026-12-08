@@ -44,9 +44,25 @@ extern NSString * const AVAssetDownloadTaskPrefersHDRKey;
   id _downloadSession;
 }
 
+/**
+ * Returns the URL asset being downloaded.
+ */
 - (AVURLAsset *) URLAsset;
+
+/**
+ * Returns the local destination URL for the downloaded media.
+ */
 - (NSURL *) destinationURL;
+
+/**
+ * Returns the options supplied when the receiver was created.
+ */
 - (NSDictionary *) options;
+
+/**
+ * Returns an empty array; the local file copy implementation does not
+ * report media time ranges.
+ */
 - (NSArray *) loadedTimeRanges;
 
 @end

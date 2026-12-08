@@ -25,9 +25,24 @@
   NSString * _type;
 }
 
+/**
+ * Returns the presentation time of the metadata object.
+ */
 - (CMTime) time;
+
+/**
+ * Returns the duration as a CMTime value.
+ */
 - (CMTime) duration;
+
+/**
+ * Returns the metadata object's bounds.
+ */
 - (NSRect) bounds;
+
+/**
+ * Returns the metadata object type identifier.
+ */
 - (NSString *) type;
 
 @end

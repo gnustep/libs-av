@@ -16,8 +16,16 @@
 
 @interface AVMutableAudioMix : AVAudioMix
 
+/**
+ * Returns an autoreleased mutable audio mix.
+ */
 + (id) audioMix;
+
+/**
+ * Sets the audio mixing input parameters to <var>parameters</var>.
+ */
 - (void) setInputParameters: (NSArray *)parameters;
+
 @end
 
 #endif

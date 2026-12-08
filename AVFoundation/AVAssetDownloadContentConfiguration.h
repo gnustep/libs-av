@@ -22,9 +22,24 @@
   NSArray *_mediaSelections;
 }
 
+/**
+ * Returns the configured asset variant qualifiers.
+ */
 - (NSArray *) variantQualifiers;
+
+/**
+ * Sets the asset variant qualifiers to <var>qualifiers</var>.
+ */
 - (void) setVariantQualifiers: (NSArray *)qualifiers;
+
+/**
+ * Returns the configured media selections.
+ */
 - (NSArray *) mediaSelections;
+
+/**
+ * Sets the media selections to <var>selections</var>.
+ */
 - (void) setMediaSelections: (NSArray *)selections;
 
 @end

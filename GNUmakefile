@@ -23,3 +23,7 @@ SUBPROJECTS = \
 -include GNUmakefile.preamble
 include $(GNUSTEP_MAKEFILES)/aggregate.make
 -include GNUmakefile.postamble
+
+.PHONY: documentation
+documentation:
+	$(MAKE) -C Documentation

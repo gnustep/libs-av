@@ -21,7 +21,15 @@
   float _exposureTargetBias;
 }
 
+/**
+ * Returns autoreleased bracket settings with exposure target
+ * <var>bias</var>.
+ */
 + (id) autoExposureSettingsWithExposureTargetBias: (float)bias;
+
+/**
+ * Returns the exposure target bias in exposure value units.
+ */
 - (float) exposureTargetBias;
 
 @end

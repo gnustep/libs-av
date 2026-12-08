@@ -23,10 +23,29 @@
   double _yawAngle;
 }
 
+/**
+ * Returns the identifier assigned to the detected face.
+ */
 - (NSInteger) faceID;
+
+/**
+ * Returns YES if a roll angle is available for the detected face.
+ */
 - (BOOL) hasRollAngle;
+
+/**
+ * Returns the detected face's roll angle in degrees.
+ */
 - (double) rollAngle;
+
+/**
+ * Returns YES if a yaw angle is available for the detected face.
+ */
 - (BOOL) hasYawAngle;
+
+/**
+ * Returns the detected face's yaw angle in degrees.
+ */
 - (double) yawAngle;
 
 @end

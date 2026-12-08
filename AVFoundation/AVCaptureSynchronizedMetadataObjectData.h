@@ -20,6 +20,9 @@
   NSArray * _metadataObjects;
 }
 
+/**
+ * Returns the synchronized metadata objects.
+ */
 - (NSArray *) metadataObjects;
 
 @end

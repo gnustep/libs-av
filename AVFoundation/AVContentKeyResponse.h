@@ -19,7 +19,13 @@
 
 /** Unavailable until a DRM backend is integrated. */
 - (id) init;
+
+/**
+ * Returns nil because processing FairPlay response <var>data</var> requires
+ * an unavailable DRM backend.
+ */
 + (id) contentKeyResponseWithFairPlayStreamingKeyResponseData: (NSData *)data;
+
 @end
 
 #endif

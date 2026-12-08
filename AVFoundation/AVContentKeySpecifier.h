@@ -21,9 +21,21 @@
   NSDictionary * _options;
 }
 
+/**
+ * Returns an autoreleased key specifier storing <var>identifier</var> and a
+ * copy of <var>options</var>.
+ */
 + (id) contentKeySpecifierWithIdentifier: (id)identifier
                                 options: (NSDictionary *)options;
+
+/**
+ * Returns the receiver's identifier.
+ */
 - (id) identifier;
+
+/**
+ * Returns the options supplied when the receiver was created.
+ */
 - (NSDictionary *) options;
 
 @end

@@ -1,6 +1,6 @@
 {
-  ApplicationName = VideoPlayer;
-  ApplicationDescription = "GNUstep Video player example";
+  ApplicationName = AVPlayer;
+  ApplicationDescription = "GNUstep AVPlayer example";
   ApplicationRelease = "0.1";
   NSPrincipalClass = NSApplication;
   NSRole = Application;

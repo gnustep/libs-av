@@ -20,8 +20,16 @@
   CMTimeMapping _timeMapping;
 }
 
+/**
+ * Returns the mapping from source time to target time.
+ */
 - (CMTimeMapping) timeMapping;
+
+/**
+ * Returns YES if the segment represents empty time without source media.
+ */
 - (BOOL) isEmpty;
+
 @end
 
 #endif

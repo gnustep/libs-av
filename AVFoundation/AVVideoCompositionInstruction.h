@@ -23,8 +23,19 @@
   NSArray * _layerInstructions;
 }
 
+/**
+ * Returns the time range to which the receiver applies.
+ */
 - (CMTimeRange) timeRange;
+
+/**
+ * Returns YES if postprocessing is enabled for the instruction.
+ */
 - (BOOL) enablePostProcessing;
+
+/**
+ * Returns the layer instructions used to compose the video.
+ */
 - (NSArray *) layerInstructions;
 
 @end

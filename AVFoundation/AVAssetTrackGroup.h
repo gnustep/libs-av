@@ -20,8 +20,16 @@
   NSArray * _trackIDs;
 }
 
+/**
+ * Initializes the group with a copy of <var>trackIDs</var>.
+ */
 - (id) initWithTrackIDs: (NSArray *)trackIDs;
+
+/**
+ * Returns the identifiers of tracks in the group.
+ */
 - (NSArray *) trackIDs;
+
 @end
 
 #endif

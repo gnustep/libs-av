@@ -18,9 +18,18 @@
 /* Construction hook for AVAssetDownloadURLSession. Not installed publicly. */
 @interface AVAssetDownloadTask (Private)
 
+/**
+ * Initializes a suspended asset copy task, retaining <var>asset</var> and
+ * copying <var>destinationURL</var> and <var>options</var>. Transfer
+ * validation occurs when the task runs.
+ */
 - (id) _initWithURLAsset: (AVURLAsset *)asset
          destinationURL: (NSURL *)destinationURL
                 options: (NSDictionary *)options;
+
+/**
+ * Associates the task with <var>session</var> for completion delivery.
+ */
 - (void) _setDownloadSession: (id)session;
 
 @end

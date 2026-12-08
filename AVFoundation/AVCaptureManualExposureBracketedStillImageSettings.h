@@ -22,9 +22,21 @@
   float _ISO;
 }
 
+/**
+ * Returns autoreleased bracket settings with the supplied exposure duration
+ * and ISO sensitivity.
+ */
 + (id) manualExposureSettingsWithExposureDuration: (CMTime)duration
                                              ISO: (float)ISO;
+
+/**
+ * Returns the manual exposure duration.
+ */
 - (CMTime) exposureDuration;
+
+/**
+ * Returns the manual exposure sensitivity in ISO units.
+ */
 - (float) ISO;
 
 @end

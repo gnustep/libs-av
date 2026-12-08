@@ -20,7 +20,14 @@
   NSDictionary * _audioSettings;
 }
 
+/**
+ * Returns the audio output settings dictionary.
+ */
 - (NSDictionary *) audioSettings;
+
+/**
+ * Sets the audio output settings dictionary to <var>value</var>.
+ */
 - (void) setAudioSettings: (NSDictionary *)value;
 
 @end

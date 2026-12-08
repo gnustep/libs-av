@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"
+     viewBox="0 0 128 128">
+  <title>AVPlayer application icon</title>
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1">
+      <stop stop-color="#739edc"/>
+      <stop offset="1" stop-color="#394d91"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#f1f5f8"/>
+      <stop offset="1" stop-color="#7c8b98"/>
+    </linearGradient>
+  </defs>
+  <rect x="9" y="12" width="110" height="110" rx="22"
+        fill="#101b29" opacity=".22"/>
+  <rect x="8" y="7" width="112" height="112" rx="22"
+        fill="url(#rim)" stroke="#344250" stroke-width="2"/>
+  <rect x="13" y="12" width="102" height="102" rx="17"
+        fill="url(#tile)" stroke="#ffffff" stroke-opacity=".5"/>
+
+  <rect x="23" y="31" width="82" height="66" rx="6" fill="#182536"/>
+  <rect x="29" y="45" width="70" height="38" rx="2" fill="#bfdcf6"/>
+  <path d="M56 51L77 64 56 77Z" fill="#23497a"/>
+  <path d="M31 38h8m8 0h8m8 0h8m8 0h8m8 0h2
+           M31 90h8m8 0h8m8 0h8m8 0h8m8 0h2"
+        stroke="#e9f1fc" stroke-width="5"/>
+</svg>

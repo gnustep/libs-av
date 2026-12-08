@@ -19,8 +19,14 @@
 
 /** Unavailable until a audio routing or recording backend is integrated. */
 - (id) init;
+
+/**
+ * Returns nil and supplies an unsupported-backend error through
+ * <var>error</var> when non-NULL; audio recording is not implemented.
+ */
 - (id) initWithURL: (NSURL *)URL settings: (NSDictionary *)settings
              error: (NSError **)error;
+
 @end
 
 #endif

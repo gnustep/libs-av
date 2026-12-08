@@ -24,22 +24,96 @@
   NSString * _sessionPreset;
 }
 
+/**
+ * Returns the inputs associated with the receiver.
+ */
 - (NSArray *) inputs;
+
+/**
+ * Returns the outputs associated with the receiver.
+ */
 - (NSArray *) outputs;
+
+/**
+ * Returns YES if <var>input</var> has the appropriate capture class and is
+ * not already in the session.
+ */
 - (BOOL) canAddInput: (AVCaptureInput *)input;
+
+/**
+ * Returns YES if <var>output</var> has the appropriate capture class and is
+ * not already in the session.
+ */
 - (BOOL) canAddOutput: (AVCaptureOutput *)output;
+
+/**
+ * Adds <var>input</var> to the session. Raises NSInvalidArgumentException
+ * for an invalid or duplicate input.
+ */
 - (void) addInput: (AVCaptureInput *)input;
+
+/**
+ * Adds <var>output</var> to the session. Raises NSInvalidArgumentException
+ * for an invalid or duplicate output.
+ */
 - (void) addOutput: (AVCaptureOutput *)output;
+
+/**
+ * Removes <var>input</var> from the capture session by identity.
+ */
 - (void) removeInput: (AVCaptureInput *)input;
+
+/**
+ * Removes <var>output</var> from the capture session by identity.
+ */
 - (void) removeOutput: (AVCaptureOutput *)output;
+
+/**
+ * Begins a nested capture configuration transaction.
+ */
 - (void) beginConfiguration;
+
+/**
+ * Ends one capture configuration transaction. Raises
+ * NSInternalInconsistencyException if no transaction is in progress.
+ */
 - (void) commitConfiguration;
+
+/**
+ * Returns NO because no capture backend is available.
+ */
 - (BOOL) isRunning;
+
+/**
+ * Raises NSInternalInconsistencyException because no capture backend is
+ * available.
+ */
 - (void) startRunning;
+
+/**
+ * Stops capture. Currently has no effect because no capture provider is
+ * active.
+ */
 - (void) stopRunning;
+
+/**
+ * Returns the stored capture session preset.
+ */
 - (NSString *) sessionPreset;
+
+/**
+ * Returns YES only when <var>preset</var> equals the current session
+ * preset.
+ */
 - (BOOL) canSetSessionPreset: (NSString *)preset;
+
+/**
+ * Accepts the current preset unchanged. A different <var>preset</var>
+ * raises NSInternalInconsistencyException because preset selection needs a
+ * capture backend.
+ */
 - (void) setSessionPreset: (NSString *)preset;
+
 @end
 
 #endif

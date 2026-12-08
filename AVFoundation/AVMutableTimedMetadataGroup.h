@@ -16,8 +16,16 @@
 
 @interface AVMutableTimedMetadataGroup : AVTimedMetadataGroup
 
+/**
+ * Sets the metadata items to <var>items</var>.
+ */
 - (void) setItems: (NSArray *)items;
+
+/**
+ * Sets the applicable time range to <var>timeRange</var>.
+ */
 - (void) setTimeRange: (CMTimeRange)timeRange;
+
 @end
 
 #endif
