@@ -5,19 +5,7 @@
  */
 #import <AppKit/AppKit.h>
 #import <AVFoundation/AVFoundation.h>
-#include <time.h>
 #include <math.h>
-#ifdef HAVE_SDL
-#include <SDL.h>
-#endif
-
-static double
-ClockTime(void)
-{
-  struct timespec value;
-  clock_gettime(CLOCK_MONOTONIC, &value);
-  return value.tv_sec + value.tv_nsec / 1e9;
-}
 
 @interface VideoView : NSView
 {
@@ -90,24 +78,16 @@ ClockTime(void)
   NSTextField *_label;
   NSTimer *_timer;
   NSString *_pendingPath;
-  AVURLAsset *_asset;
-  AVAssetReader *_reader;
-  AVAssetReaderTrackOutput *_video;
-  AVAssetReaderTrackOutput *_audio;
-  GSAVSampleBuffer *_nextFrame;
-  double _duration, _position, _anchor;
-  BOOL _playing;
+  AVPlayer *_player;
+  AVPlayerItemVideoOutput *_output;
+  double _duration;
   NSUInteger _frames;
-#ifdef HAVE_SDL
-  SDL_AudioDeviceID _device;
-#endif
 }
 
 - (void) open: (id)sender;
 - (void) toggle: (id)sender;
 - (void) seek: (id)sender;
 - (BOOL) loadPath: (NSString *)path;
-- (BOOL) resetAt: (double)position;
 - (void) tick: (NSTimer *)timer;
 - (void) smoke: (NSTimer *)timer;
 
@@ -177,18 +157,8 @@ ClockTime(void)
   [_label setDrawsBackground: NO];
   [_label setStringValue: @"Open a video file"];
   [content addSubview: _label];
-#ifdef HAVE_SDL
-  if (SDL_InitSubSystem(SDL_INIT_AUDIO) == 0)
-    {
-      SDL_AudioSpec desired;
-      SDL_zero(desired);
-      desired.freq = 48000;
-      desired.format = AUDIO_F32SYS;
-      desired.channels = 2;
-      desired.samples = 1024;
-      _device = SDL_OpenAudioDevice(NULL, 0, &desired, NULL, 0);
-    }
-#endif
+  _player = [AVPlayer new];
+  _output = [AVPlayerItemVideoOutput new];
   [_window makeKeyAndOrderFront: self];
   _timer = RETAIN([NSTimer scheduledTimerWithTimeInterval: 0.01
     target: self selector: @selector(tick:) userInfo: nil repeats: YES]);
@@ -204,100 +174,35 @@ ClockTime(void)
       selector: @selector(smoke:) userInfo: nil repeats: NO];
 }
 
-- (void) pause
-{
-  if (_playing)
-    _position = MIN(_duration, ClockTime() - _anchor);
-  _playing = NO;
-  [_play setTitle: @"Play"];
-#ifdef HAVE_SDL
-  if (_device) SDL_PauseAudioDevice(_device, 1);
-#endif
-}
-
-- (BOOL) resetAt: (double)position
-{
-  NSArray *tracks;
-  NSError *error = nil;
-  [self pause];
-  [_reader cancelReading];
-  DESTROY(_nextFrame);
-  DESTROY(_video);
-  DESTROY(_audio);
-  DESTROY(_reader);
-#ifdef HAVE_SDL
-  if (_device) SDL_ClearQueuedAudio(_device);
-#endif
-  _position = position;
-  _reader = [[AVAssetReader alloc] initWithAsset: _asset error: &error];
-  if (_reader == nil) goto failed;
-  [_reader setTimeRange: CMTimeRangeMake(CMTimeMakeWithSeconds(position, 60000),
-                                        kCMTimeIndefinite)];
-  tracks = [_asset tracksWithMediaType: AVMediaTypeVideo];
-  if ([tracks count] == 0) goto failed;
-  _video = [[AVAssetReaderTrackOutput alloc]
-    initWithTrack: [tracks objectAtIndex: 0]
-    outputSettings: [NSDictionary dictionary]];
-  [_reader addOutput: _video];
-#ifdef HAVE_SDL
-  tracks = [_asset tracksWithMediaType: AVMediaTypeAudio];
-  if (_device && [tracks count] > 0)
-    {
-      NSDictionary *settings = [NSDictionary dictionaryWithObjectsAndKeys:
-        [NSNumber numberWithInt: 48000], AVSampleRateKey,
-        [NSNumber numberWithInt: 2], AVNumberOfChannelsKey, nil];
-      _audio = [[AVAssetReaderTrackOutput alloc]
-        initWithTrack: [tracks objectAtIndex: 0] outputSettings: settings];
-      [_reader addOutput: _audio];
-    }
-#endif
-  if (![_reader startReading]) goto failed;
-  _nextFrame = [_video copyNextSampleBuffer];
-  if (_nextFrame != nil)
-    {
-      [_view showSample: _nextFrame];
-      _frames++;
-    }
-  [_seek setDoubleValue: position];
-  return YES;
-failed:
-  [_label setStringValue: @"Cannot decode this file"];
-  NSLog(@"Player: %@", error ? error : [_reader error]);
-  [_play setEnabled: NO];
-  [_seek setEnabled: NO];
-  return NO;
-}
-
 - (BOOL) loadPath: (NSString *)path
 {
-  AVURLAsset *asset;
-  [self pause];
-  asset = [[AVURLAsset alloc] initWithURL: [NSURL fileURLWithPath: path]
-                                options: nil];
-  ASSIGN(_asset, asset);
-  RELEASE(asset);
-  _duration = CMTimeGetSeconds([_asset duration]);
-  if (!isfinite(_duration) || _duration <= 0
-      || [[_asset tracksWithMediaType: AVMediaTypeVideo] count] == 0)
+  AVPlayerItem *item = [AVPlayerItem playerItemWithURL:
+    [NSURL fileURLWithPath: path]];
+  [_player replaceCurrentItemWithPlayerItem: nil];
+  _duration = CMTimeGetSeconds([item duration]);
+  if (_duration <= 0 ||
+      ![[[item asset] tracksWithMediaType: AVMediaTypeVideo] count])
     {
       [_label setStringValue: @"No playable video track"];
       [_play setEnabled: NO];
       [_seek setEnabled: NO];
       return NO;
     }
+  [item addOutput: _output];
+  [_player replaceCurrentItemWithPlayerItem: item];
   [_seek setMaxValue: _duration];
-  if (![self resetAt: 0]) return NO;
   [_window setTitle: [path lastPathComponent]];
   [_play setEnabled: YES];
   [_seek setEnabled: YES];
-  [self toggle: nil];
-  return YES;
+  [_player play];
+  [self tick: nil];
+  return [_player status] == AVPlayerStatusReadyToPlay;
 }
 
 - (void) open: (id)sender
 {
   NSOpenPanel *panel = [NSOpenPanel openPanel];
-  [self pause];
+  [_player pause];
   [panel setCanChooseDirectories: NO];
   [panel setAllowsMultipleSelection: NO];
   if ([panel runModal] == NSOKButton)
@@ -306,70 +211,48 @@ failed:
 
 - (void) toggle: (id)sender
 {
-  if (_playing) [self pause];
-  else if (_reader != nil)
+  if ([_player rate]) [_player pause];
+  else
     {
-      if (_position >= _duration && ![self resetAt: 0]) return;
-      _anchor = ClockTime() - _position;
-      _playing = YES;
-      [_play setTitle: @"Pause"];
-#ifdef HAVE_SDL
-      if (_device) SDL_PauseAudioDevice(_device, 0);
-#endif
+      if (CMTimeGetSeconds([_player currentTime]) >= _duration)
+        [_player seekToTime: kCMTimeZero];
+      [_player play];
     }
+  [self tick: nil];
 }
 
 - (void) seek: (id)sender
 {
-  BOOL resume = _playing;
-  double position = MIN([_seek doubleValue], MAX(0, _duration - 0.001));
-  if ([self resetAt: position] && resume) [self toggle: nil];
+  [_player seekToTime: CMTimeMakeWithSeconds([_seek doubleValue], 1000)];
+  [self tick: nil];
 }
 
+/* Only refresh the view and controls. Playback runs independently. */
 - (void) tick: (NSTimer *)timer
 {
-  if (!_playing) return;
-  _position = MIN(_duration, ClockTime() - _anchor);
-  while (_nextFrame != nil
-    && CMTimeGetSeconds([_nextFrame presentationTimeStamp]) <= _position)
+  CMTime time = [_player currentTime];
+  double position = CMTimeGetSeconds(time);
+  if (![_player currentItem]) return;
+  [_play setTitle: [_player rate] ? @"Pause" : @"Play"];
+  if ([_player status] == AVPlayerStatusFailed)
     {
-      [_view showSample: _nextFrame];
-      _frames++;
-      DESTROY(_nextFrame);
-      _nextFrame = [_video copyNextSampleBuffer];
-    }
-#ifdef HAVE_SDL
-  if (_device && _audio)
-    {
-      /* Keep at most a quarter second of stereo float PCM queued. */
-      while (SDL_GetQueuedAudioSize(_device) < 48000 * 2 * 4 / 4)
-        {
-          GSAVSampleBuffer *sample = [_audio copyNextSampleBuffer];
-          NSData *data;
-          if (sample == nil) break;
-          data = [sample data];
-          if (SDL_QueueAudio(_device, [data bytes], [data length]) != 0)
-            NSLog(@"Audio output: %s", SDL_GetError());
-          RELEASE(sample);
-        }
-    }
-#endif
-  [_seek setDoubleValue: _position];
-  [_label setStringValue: [NSString stringWithFormat: @"%.1f / %.1f s%@",
-    _position, _duration,
-#ifdef HAVE_SDL
-    _device ? @"" : @" (silent)"
-#else
-    @" (silent)"
-#endif
-    ]];
-  if ([_reader status] == AVAssetReaderStatusFailed)
-    {
-      [self pause];
+      if ([_play isEnabled]) NSLog(@"Player: %@", [_player error]);
       [_label setStringValue: @"Decode failed (see log)"];
-      NSLog(@"Player: %@", [_reader error]);
+      [_play setEnabled: NO];
+      [_seek setEnabled: NO];
+      return;
     }
-  else if (_position >= _duration) [self pause];
+  if ([_output hasNewPixelBufferForItemTime: time])
+    {
+      GSAVSampleBuffer *sample = [_output copySampleBufferForItemTime: time
+        itemTimeForDisplay: NULL];
+      [_view showSample: sample];
+      RELEASE(sample);
+      _frames++;
+    }
+  [_seek setDoubleValue: position];
+  [_label setStringValue: [NSString stringWithFormat: @"%.1f / %.1f s%@",
+    position, _duration, [_player hasAudioOutput] ? @"" : @" (silent)"]];
 }
 
 - (void) smoke: (NSTimer *)timer
@@ -377,19 +260,21 @@ failed:
   NSBitmapImageRep *bitmap;
   NSString *path = [[[NSProcessInfo processInfo] environment]
     objectForKey: @"PLAYER_SNAPSHOT"];
-  if (_frames < 2 || !_playing)
+  if (_frames < 2 || ![_player rate])
     {
       NSLog(@"Smoke failed: frames=%lu playing=%d duration=%g status=%ld",
-        (unsigned long)_frames, _playing, _duration, (long)[_reader status]);
+        (unsigned long)_frames, [_player rate] != 0, _duration, (long)[_player status]);
       exit(2);
     }
   [self toggle: nil];
-  if (_playing) exit(3);
+  if ([_player rate] != 0) exit(3);
+  NSUInteger beforeSeek = _frames;
   [_seek setDoubleValue: _duration / 2];
   [self seek: _seek];
-  if (fabs(_position - _duration / 2) > 0.01 || _nextFrame == nil) exit(4);
+  if (fabs(CMTimeGetSeconds([_player currentTime]) - _duration / 2) > 0.01
+      || _frames == beforeSeek) exit(4);
   [self toggle: nil];
-  if (!_playing) exit(5);
+  if (![_player rate]) exit(5);
   [_view display];
   bitmap = [[_window contentView] bitmapImageRepForCachingDisplayInRect:
     [[_window contentView] bounds]];
@@ -410,22 +295,15 @@ failed:
 - (void) applicationWillTerminate: (NSNotification *)notification
 {
   [_timer invalidate];
-  [_reader cancelReading];
-#ifdef HAVE_SDL
-  if (_device) SDL_CloseAudioDevice(_device);
-  SDL_QuitSubSystem(SDL_INIT_AUDIO);
-#endif
+  [_player pause];
 }
 
 - (void) dealloc
 {
   [_timer invalidate];
   DESTROY(_timer);
-  DESTROY(_nextFrame);
-  DESTROY(_audio);
-  DESTROY(_video);
-  DESTROY(_reader);
-  DESTROY(_asset);
+  DESTROY(_player);
+  DESTROY(_output);
   DESTROY(_pendingPath);
   DESTROY(_view);
   DESTROY(_play);

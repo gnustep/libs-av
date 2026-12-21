@@ -281,7 +281,8 @@ _commonKeyForFFmpegKey(const char *key)
     }
 #endif
 
-  if (_playable == YES)
+  /* Extension guesses must never add phantom streams to a probed file. */
+  if (_playable == YES && [tracks count] == 0)
     {
       if (AVTracksContainMediaType(tracks, AVMediaTypeVideo) == NO
         && AVStringInArray(extension, [NSArray arrayWithObjects: @"m4v",

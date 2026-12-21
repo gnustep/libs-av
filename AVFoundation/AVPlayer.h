@@ -31,6 +31,8 @@ typedef enum
   AVPlayerActionAtItemEndNone
 } AVPlayerActionAtItemEnd;
 
+@class GSAVPlayback;
+/** Use the player on one thread with a running run loop. */
 @interface AVPlayer : NSObject
 {
   AVPlayerItem *_currentItem;
@@ -38,6 +40,8 @@ typedef enum
   AVPlayerStatus _status;
   AVPlayerActionAtItemEnd _actionAtItemEnd;
   CMTime _currentTime;
+  GSAVPlayback *_playback;
+  NSError *_error;
 }
 
 /**
@@ -71,6 +75,9 @@ typedef enum
  * Returns the receiver's current processing or playback status.
  */
 - (AVPlayerStatus) status;
+- (NSError *) error;
+/** GNUstep extension. YES when an audio device is attached. */
+- (BOOL) hasAudioOutput;
 
 /**
  * Returns the playback rate multiplier; 1.0 represents normal speed.
@@ -78,14 +85,13 @@ typedef enum
 - (float) rate;
 
 /**
- * Stores <var>rate</var> as the playback rate. This implementation does not
- * render media.
+ * Plays at a forward rate between 0.25 and 4. Zero pauses playback.
+ * Rate changes also affect audio pitch.
  */
 - (void) setRate: (float)rate;
 
 /**
- * Sets the playback rate to 1.0. This player currently stores playback
- * state without rendering media.
+ * Starts or resumes local playback at normal speed.
  */
 - (void) play;
 
@@ -100,8 +106,7 @@ typedef enum
 - (CMTime) currentTime;
 
 /**
- * Stores <var>time</var> as the current playback time. This implementation
- * does not seek a media decoder.
+ * Seeks the decoder and updates attached video outputs.
  */
 - (void) seekToTime: (CMTime)time;
 

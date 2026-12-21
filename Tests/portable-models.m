@@ -162,12 +162,12 @@ testQueueAndCapture(void)
     [NSArray arrayWithObjects: first, second, nil]];
   assert([queue currentItem] == first);
   assert(![queue canInsertItem: first afterItem: nil]);
-  [queue play];
+  /* Remote media is unsupported. Exercise paused queue transitions here. */
   [[NSNotificationCenter defaultCenter]
     postNotificationName: AVPlayerItemDidPlayToEndTimeNotification
     object: first];
   assert([queue currentItem] == second);
-  assert([queue rate] == 1);
+  assert([queue rate] == 0);
   [queue removeItem: second];
   assert([queue currentItem] == nil && [[queue items] count] == 0);
   [queue replaceCurrentItemWithPlayerItem: first];

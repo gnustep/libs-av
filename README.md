@@ -7,6 +7,8 @@ A GNUstep implementation of the AVFoundation library, based on FFmpeg (libavform
 - GNUstep (base, gui, and back libraries)
 - FFmpeg (libavformat, libavcodec, libavutil)
 - FluidSynth (optional, for MIDI playback)
+- SDL2 (optional, for audio output)
+- eSpeak NG runtime and voice data (optional, for offline speech synthesis)
 
 ## Building
 
@@ -161,6 +163,46 @@ not implemented.
 
 Run `Tests/run-audio-player.sh` with FFmpeg and SDL2 available to exercise MP3
 playback with a dummy audio device and verify audio-device failure handling.
+
+### AVSpeechSynthesizer
+
+Install the eSpeak NG shared library and voice data (on Debian,
+`libespeak-ng1` and `espeak-ng-data`). The framework loads them at runtime.
+No speech service or network connection is required.
+
+```objc
+AVSpeechSynthesizer *synth = [[AVSpeechSynthesizer alloc] init];
+AVSpeechUtterance *line =
+  [AVSpeechUtterance speechUtteranceWithString: @"Welcome to GNUstep."];
+[line setVoice: [AVSpeechSynthesisVoice voiceWithLanguage: @"en-US"]];
+[synth speakUtterance: line];
+// Keep synth for playback controls. Release it when done.
+```
+
+Speech runs on a worker thread and renders one utterance at a time into
+memory. Each synthesizer queues requests in order. Rate, pitch, volume,
+pre/post delays, immediate and word-boundary controls are supported.
+Delegate events run on the main run loop. Clear the unretained delegate
+before releasing it. Playback uses SDL2. For device-free PCM output use
+`writeUtterance:toBufferCallback:`. The callback receives mono float
+`AVAudioPCMBuffer` objects and a final empty buffer on success.
+If the runtime is missing, `speechVoices` is empty. Failed requests
+signal cancellation and set the synthesizer's GNUstep `error` accessor.
+
+### AVPlayer video playback
+
+Use `AVPlayer` on a thread with an active run loop. Attach an
+`AVPlayerItemVideoOutput` to the current item to receive scheduled RGB24
+samples through `copySampleBufferForItemTime:itemTimeForDisplay:`.
+The player handles local files of known duration, the first audio and
+video tracks, pause, seek, positive rates and end notifications.
+`AVQueuePlayer` advances automatically. Video can play silently without
+SDL2. Decoding and seeking run on the caller's run loop and may block
+briefly. Rate changes affect pitch. Network streams, subtitles,
+`AVPlayerLayer` and CoreVideo pixel buffers remain unsupported.
+
+Run `sh Tests/run-speech.sh` and `sh Tests/run-player.sh` after building
+to test these paths with dummy and unavailable SDL devices.
 
 ## Player examples
 

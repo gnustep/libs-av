@@ -17,7 +17,7 @@ capability is claimed by providing a class or its configuration accessors.
   error, code AVErrorOperationNotSupportedForAsset. Capability lists are
   empty and nullable factories return nil.
 
-There are 67 P entries and 92 U entries. A nonempty implementation does not
+There are 77 P entries and 82 U entries. A nonempty implementation does not
 by itself establish complete API support. Existing nonempty classes can
 still contain stubs; this inventory covers the initially empty classes.
 
@@ -27,22 +27,22 @@ still contain stubs; this inventory covers the initially empty classes.
 | --- | --- |
 | AVAggregateAssetDownloadTask | U |
 | AVAssetDownloadURLSession | P |
-| AVAssetExportSession | U |
-| AVAssetImageGenerator | U |
+| AVAssetExportSession | P |
+| AVAssetImageGenerator | P |
 | AVAssetPlaybackAssistant | U |
-| AVAssetReader | U |
+| AVAssetReader | P |
 | AVAssetReaderAudioMixOutput | U |
-| AVAssetReaderOutput | U |
+| AVAssetReaderOutput | P |
 | AVAssetReaderOutputMetadataAdaptor | U |
 | AVAssetReaderSampleReferenceOutput | U |
-| AVAssetReaderTrackOutput | U |
+| AVAssetReaderTrackOutput | P |
 | AVAssetReaderVideoCompositionOutput | U |
 | AVAssetTrackGroup | P |
 | AVAssetTrackSegment | P |
-| AVAssetWriter | U |
-| AVAssetWriterInput | U |
+| AVAssetWriter | P |
+| AVAssetWriterInput | P |
 | AVAssetWriterInputGroup | P |
-| AVAssetWriterInputMetadataAdaptor | U |
+| AVAssetWriterInputMetadataAdaptor | P |
 | AVAssetWriterInputPassDescription | P |
 | AVAssetWriterInputPixelBufferAdaptor | U |
 | AVAssetWriterInputTaggedPixelBufferGroupAdaptor | U |
@@ -157,7 +157,7 @@ still contain stubs; this inventory covers the initially empty classes.
 | AVPlayerItemRenderedLegibleOutput | U |
 | AVPlayerItemSampleBufferOutput | U |
 | AVPlayerItemTrack | P |
-| AVPlayerItemVideoOutput | U |
+| AVPlayerItemVideoOutput | P |
 | AVPlayerLayer | U |
 | AVPlayerLooper | U |
 | AVPlayerPlaybackCoordinator | U |
@@ -175,7 +175,7 @@ still contain stubs; this inventory covers the initially empty classes.
 | AVSemanticSegmentationMatte | U |
 | AVSpeechSynthesisProviderAudioUnit | U |
 | AVSpeechSynthesisVoice | P |
-| AVSpeechSynthesizer | U |
+| AVSpeechSynthesizer | P |
 | AVSpeechUtterance | P |
 | AVSynchronizedLayer | U |
 | AVTimedMetadataGroup | P |
@@ -186,6 +186,14 @@ still contain stubs; this inventory covers the initially empty classes.
 | AVVideoOutputSpecification | U |
 
 ## Portable behavior and limitations
+
+- AVAssetReader, AVAssetReaderOutput, AVAssetReaderTrackOutput,
+  AVAssetWriter, AVAssetWriterInput, AVAssetWriterInputMetadataAdaptor
+  FFmpeg local media I/O using GNUstep samples and timed metadata.
+- AVAssetExportSession, AVAssetImageGenerator
+  Limited synchronous export presets and RGB frame extraction through FFmpeg.
+- AVPlayerItemVideoOutput
+  Receives scheduled RGB frames from AVPlayer as GSAVSampleBuffer objects.
 
 - AVAssetDownloadURLSession
   Local-file task factories and completion callbacks; HTTP/HLS unavailable.
@@ -313,7 +321,10 @@ still contain stubs; this inventory covers the initially empty classes.
 - AVQueuePlayer
   Queue operations and item-end transitions; playback uses AVPlayer.
 - AVSpeechSynthesisVoice
-  No voices advertised without a speech backend.
+  Discovers eSpeak NG voices when the runtime and data are installed.
+- AVSpeechSynthesizer
+  Queued offline speech, SDL2 playback, PCM callbacks and word events.
+  Personal voices, SSML and custom provider audio units are unavailable.
 - AVSpeechUtterance
   Portable state and accessors.
 - AVTimedMetadataGroup

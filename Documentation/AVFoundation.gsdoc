@@ -37,7 +37,12 @@
           <ref type="class" id="AVAudioPlayer">AVAudioPlayer</ref>
           for audio playback and
           <ref type="class" id="AVMIDIPlayer">AVMIDIPlayer</ref>
-          for MIDI playback. The asset reader, writer, image generator, and
+          for MIDI playback. Use <ref type="class" id="AVPlayer">AVPlayer</ref>
+          with <ref type="class" id="AVPlayerItemVideoOutput">AVPlayerItemVideoOutput</ref>
+          to present local video frames.
+          <ref type="class" id="AVSpeechSynthesizer">AVSpeechSynthesizer</ref>
+          uses the optional eSpeak NG runtime for offline speech playback
+          and PCM buffer generation. The asset reader, writer, image generator, and
           export session classes provide media processing operations.
         </p>
       </section>

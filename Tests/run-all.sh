@@ -9,3 +9,10 @@ for test_name in asset-cache asset-download-configuration asset-download-task \
 do
   sh "$test_root/Tests/run-$test_name.sh"
 done
+
+if pkg-config --exists sdl2; then
+  sh "$test_root/Tests/run-speech.sh"
+  if command -v ffmpeg >/dev/null && pkg-config --exists libavcodec libavformat libavutil libswscale libswresample; then
+    sh "$test_root/Tests/run-player.sh"
+  fi
+fi

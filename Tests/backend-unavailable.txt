@@ -1,17 +1,9 @@
 AVAggregateAssetDownloadTask
-AVAssetExportSession
-AVAssetImageGenerator
 AVAssetPlaybackAssistant
-AVAssetReader
 AVAssetReaderAudioMixOutput
-AVAssetReaderOutput
 AVAssetReaderOutputMetadataAdaptor
 AVAssetReaderSampleReferenceOutput
-AVAssetReaderTrackOutput
 AVAssetReaderVideoCompositionOutput
-AVAssetWriter
-AVAssetWriterInput
-AVAssetWriterInputMetadataAdaptor
 AVAssetWriterInputPixelBufferAdaptor
 AVAssetWriterInputTaggedPixelBufferGroupAdaptor
 AVAsynchronousCIImageFilteringRequest
@@ -69,7 +61,6 @@ AVPlayerItemMetadataCollector
 AVPlayerItemMetadataOutput
 AVPlayerItemRenderedLegibleOutput
 AVPlayerItemSampleBufferOutput
-AVPlayerItemVideoOutput
 AVPlayerLayer
 AVPlayerLooper
 AVPlayerPlaybackCoordinator
@@ -85,7 +76,6 @@ AVSampleBufferRequest
 AVSampleBufferVideoRenderer
 AVSemanticSegmentationMatte
 AVSpeechSynthesisProviderAudioUnit
-AVSpeechSynthesizer
 AVSynchronizedLayer
 AVVideoCompositionCoreAnimationTool
 AVVideoCompositionLayerInstruction

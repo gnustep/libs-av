@@ -44,3 +44,8 @@ ifneq ($(SDL_LIBS),)
 ADDITIONAL_OBJCFLAGS += $(shell pkg-config --cflags sdl2) -DAVFOUNDATION_HAVE_SDL=1
 AVFoundation_LIBRARIES_DEPEND_UPON += $(SDL_LIBS)
 endif
+
+# Optional runtime loading of libespeak-ng.
+ifeq ($(GNUSTEP_TARGET_OS),linux-gnu)
+AVFoundation_LIBRARIES_DEPEND_UPON += -ldl
+endif

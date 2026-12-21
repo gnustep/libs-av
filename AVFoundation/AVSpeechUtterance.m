@@ -12,6 +12,10 @@
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
+const float AVSpeechUtteranceMinimumSpeechRate = 0.0f;
+const float AVSpeechUtteranceMaximumSpeechRate = 1.0f;
+const float AVSpeechUtteranceDefaultSpeechRate = 0.5f;
+
 @implementation AVSpeechUtterance
 
 - (id) init
@@ -19,7 +23,7 @@
   self = [super init];
   if (self != nil)
     {
-      _rate = 0.5f;
+      _rate = AVSpeechUtteranceDefaultSpeechRate;
       _pitchMultiplier = 1.0f;
       _volume = 1.0f;
       _preUtteranceDelay = 0.0;

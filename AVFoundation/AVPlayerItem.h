@@ -24,11 +24,13 @@ typedef enum
   AVPlayerItemStatusFailed
 } AVPlayerItemStatus;
 
+@class AVPlayerItemOutput;
 @interface AVPlayerItem : NSObject
 {
   AVAsset *_asset;
   AVPlayerItemStatus _status;
   NSError *_error;
+  NSMutableArray *_outputs;
 }
 
 /**
@@ -51,6 +53,10 @@ typedef enum
  * Returns the asset associated with the receiver.
  */
 - (AVAsset *) asset;
+- (CMTime) duration;
+- (NSArray *) outputs;
+- (void) addOutput: (AVPlayerItemOutput *)output;
+- (void) removeOutput: (AVPlayerItemOutput *)output;
 
 /**
  * Returns the receiver's current processing or playback status.

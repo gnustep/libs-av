@@ -8,21 +8,41 @@
 */
 
 #import <AVFoundation/AVPlayerItemVideoOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
-
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVPlayerItemVideoOutput
-
-- (id) init
+- (id) initWithPixelBufferAttributes: (NSDictionary *)attributes
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVPlayerItemVideoOutput"
-    @" (video output or playback coordination)");
-  return nil;
+  if ([attributes count]) { RELEASE(self); return nil; }
+  return [self init];
 }
 
-@end
+- (void) _presentSample: (GSAVSampleBuffer *)sample atTime: (CMTime)time
+{
+  ASSIGN(_sample, sample);
+  _availableFrom = time;
+  _fresh = sample != nil;
+}
 
-#endif
+- (BOOL) hasNewPixelBufferForItemTime: (CMTime)time
+{
+  return _fresh && AVTimeIsNumeric(time)
+    && CMTimeGetSeconds(time) >= CMTimeGetSeconds(_availableFrom);
+}
+
+- (GSAVSampleBuffer *) copySampleBufferForItemTime: (CMTime)time
+                               itemTimeForDisplay: (CMTime *)displayTime
+{
+  if (!_sample || !AVTimeIsNumeric(time)
+      || CMTimeGetSeconds(time) < CMTimeGetSeconds(_availableFrom))
+    return nil;
+  _fresh = NO;
+  if (displayTime) *displayTime = [_sample presentationTimeStamp];
+  return RETAIN(_sample);
+}
+
+- (void) dealloc
+{
+  RELEASE(_sample);
+  DEALLOC
+}
+@end

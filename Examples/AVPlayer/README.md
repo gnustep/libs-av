@@ -1,9 +1,9 @@
 # AVPlayer
 
-A small GNUstep AppKit application using this checkout's AVFoundation reader
-and `GSAVSampleBuffer` APIs. It displays decoded RGB frames in an aspect-fit
-view and sends decoded stereo float audio to SDL2. It does not invoke an
-external player or use FFmpeg APIs directly.
+The application uses `AVPlayer` for local playback and attaches an
+`AVPlayerItemVideoOutput` to receive RGB frames. The AppKit view draws
+the latest frame and refreshes the controls. The framework manages the
+clock, decoding, seeking, audio output and end notifications.
 
 Build from the repository root with a configured GNUstep environment:
 
@@ -19,16 +19,15 @@ a file opens. At the end, Play restarts it. Resizing preserves aspect ratio.
 
 The framework needs its FFmpeg media backend (libavformat, libavcodec,
 libavutil, libswscale, and libswresample). The example additionally needs
-GNUstep GUI and an installed GUI backend. SDL2 is detected with pkg-config at
+GNUstep GUI and an installed GUI backend. The framework detects SDL2 with pkg-config at
 build time. Without SDL2, or if no audio device opens, playback is silent and
 the time display indicates this. The launcher loads the local framework;
 installation is unnecessary.
 
 This is an instructional player for local files with a known duration. It
 plays the first video and audio tracks. Decoding and seeking run on the UI
-thread, so large files and slow codecs can briefly block controls. Timing
-uses a monotonic wall clock and a short audio queue; it is not a production
-player with audio-clock synchronization. Subtitles, rotation metadata, HDR,
+thread, so large files and slow codecs can briefly block controls. Playback follows consumed SDL audio samples when available and
+uses a monotonic clock for silent video. Subtitles, rotation metadata, HDR,
 network streaming, and track selection are not implemented.
 
 With ffmpeg and Xvfb available, run the GUI smoke test:

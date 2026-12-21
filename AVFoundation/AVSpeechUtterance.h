@@ -15,6 +15,10 @@
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
+extern const float AVSpeechUtteranceMinimumSpeechRate;
+extern const float AVSpeechUtteranceMaximumSpeechRate;
+extern const float AVSpeechUtteranceDefaultSpeechRate;
+
 @interface AVSpeechUtterance : NSObject
 {
   NSString * _speechString;

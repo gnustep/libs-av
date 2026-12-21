@@ -8,6 +8,7 @@
 */
 
 #import "AVPlayerItem.h"
+#import "AVPlayerItemVideoOutput.h"
 
 @implementation AVPlayerItem
 
@@ -27,6 +28,7 @@
   if (self != nil)
     {
       ASSIGN(_asset, asset);
+      _outputs = [NSMutableArray new];
       _status = [_asset isPlayable] ? AVPlayerItemStatusReadyToPlay
         : AVPlayerItemStatusFailed;
     }
@@ -35,6 +37,7 @@
 
 - (void) dealloc
 {
+  RELEASE(_outputs);
   RELEASE(_asset);
   RELEASE(_error);
   [super dealloc];
@@ -55,4 +58,23 @@
   return _error;
 }
 
+- (CMTime) duration
+{
+  return [_asset duration];
+}
+
+- (NSArray *) outputs
+{
+  return AUTORELEASE([_outputs copy]);
+}
+
+- (void) addOutput: (AVPlayerItemOutput *)output
+{
+  if (output && ![_outputs containsObject: output]) [_outputs addObject: output];
+}
+
+- (void) removeOutput: (AVPlayerItemOutput *)output
+{
+  [_outputs removeObjectIdenticalTo: output];
+}
 @end

@@ -16,26 +16,23 @@
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVSpeechSynthesisVoice : NSObject
+{
+  NSString *_name;
+  NSString *_language;
+  NSString *_identifier;
+}
 
-/**
- * Returns an empty array because no speech synthesis backend is available.
- */
+/** Installed eSpeak NG voices, or an empty list without the runtime. */
 + (NSArray *) speechVoices;
-
-/**
- * Returns nil because voice lookup for <var>language</var> requires an
- * unavailable speech synthesis backend.
- */
++ (NSString *) currentLanguageCode;
+/** Matches a language tag, falling back to its base language. Nil selects
+ * the preferred system language or a default installed voice. */
 + (id) voiceWithLanguage: (NSString *)language;
-
-/**
- * Returns nil because voice lookup for <var>identifier</var> requires an
- * unavailable speech synthesis backend.
- */
 + (id) voiceWithIdentifier: (NSString *)identifier;
-
+- (NSString *) name;
+- (NSString *) language;
+- (NSString *) identifier;
 @end
 
 #endif
-
 #endif
