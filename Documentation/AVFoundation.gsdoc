@@ -40,6 +40,9 @@
           for MIDI playback. Use <ref type="class" id="AVPlayer">AVPlayer</ref>
           with <ref type="class" id="AVPlayerItemVideoOutput">AVPlayerItemVideoOutput</ref>
           to present local video frames.
+          <ref type="class" id="AVAudioEngine">AVAudioEngine</ref>
+          mixes float PCM sources through built-in equalizer, delay and
+          reverb units. It can render into a buffer or play through SDL2.
           <ref type="class" id="AVSpeechSynthesizer">AVSpeechSynthesizer</ref>
           uses the optional eSpeak NG runtime for offline speech playback
           and PCM buffer generation. The asset reader, writer, image generator, and

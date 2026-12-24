@@ -9,123 +9,122 @@
 
 #ifndef _AVAudioEngine_h_GNUSTEP_INCLUDE
 #define _AVAudioEngine_h_GNUSTEP_INCLUDE
-
-#import <Foundation/NSObject.h>
-#import <Foundation/NSNotification.h>
-#import <AVFoundation/AVAudioTypes.h>
-#import <AVFoundation/AVAudioFormat.h>
+#import <Foundation/Foundation.h>
+#import <GNUstepBase/GSBlocks.h>
+#import <AVFoundation/AVAudioPCMBuffer.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 extern NSString * const AVAudioEngineConfigurationChangeNotification;
 
-@class AVAudioNode;
-typedef id AVAudioSourceNodeRenderBlock;
+@class AVAudioEngine;
+DEFINE_BLOCK_TYPE(AVAudioSourceNodeRenderBlock, OSStatus, BOOL *,
+  const AudioTimeStamp *, AVAudioFrameCount, AudioBufferList *);
+
+typedef NS_ENUM(NSInteger, AVAudioEngineManualRenderingMode)
+{
+  AVAudioEngineManualRenderingModeOffline = 0,
+  AVAudioEngineManualRenderingModeRealtime = 1
+};
+
+typedef NS_ENUM(NSInteger, AVAudioEngineManualRenderingStatus)
+{
+  AVAudioEngineManualRenderingStatusError = -1,
+  AVAudioEngineManualRenderingStatusSuccess = 0,
+  AVAudioEngineManualRenderingStatusInsufficientDataFromInputNode,
+  AVAudioEngineManualRenderingStatusCannotDoInCurrentContext
+};
 
 @interface AVAudioNode : NSObject
-
-/**
- * Returns the number of input buses. The base node currently returns zero.
- */
+{
+@package
+  AVAudioEngine *_engine;
+  NSMutableArray *_inputs;
+  AVAudioNode *_destination;
+  AVAudioFormat *_connectionFormat;
+  AVAudioPCMBuffer *_scratch;
+}
+- (AVAudioEngine *) engine;
 - (NSUInteger) numberOfInputs;
-
-/**
- * Returns the number of output buses. The base node currently returns zero.
- */
 - (NSUInteger) numberOfOutputs;
-
-/**
- * Returns the format for input <var>bus</var>. The base node currently
- * returns nil.
- */
 - (AVAudioFormat *) inputFormatForBus: (NSUInteger)bus;
-
-/**
- * Returns the format for output <var>bus</var>. The base node currently
- * returns nil.
- */
 - (AVAudioFormat *) outputFormatForBus: (NSUInteger)bus;
-
-/**
- * Returns the name of input <var>bus</var>. The base node currently returns
- * nil.
- */
 - (NSString *) nameForInputBus: (NSUInteger)bus;
-
-/**
- * Returns the name of output <var>bus</var>. The base node currently
- * returns nil.
- */
 - (NSString *) nameForOutputBus: (NSUInteger)bus;
-
-/**
- * Resets node processing state. The disconnected base node has no state to
- * reset.
- */
+/** Clears processing history without changing parameters. */
 - (void) reset;
-
 @end
 
 @interface AVAudioSourceNode : AVAudioNode
 {
   AVAudioFormat *_format;
   AVAudioSourceNodeRenderBlock _renderBlock;
+  AudioBufferList *_buffers;
 }
-
-/**
- * Initializes a source node retaining <var>format</var> and copying render
- * <var>block</var>. The current engine does not invoke the block.
- */
+/** Supplies one writable float buffer per channel. Set the silence flag
+ * to discard the block's output, or return a nonzero status on failure. */
 - (id) initWithFormat: (AVAudioFormat *)format
           renderBlock: (AVAudioSourceNodeRenderBlock)block;
-
+- (id) initWithRenderBlock: (AVAudioSourceNodeRenderBlock)block;
 @end
 
+@interface AVAudioMixerNode : AVAudioNode
+{
+  float _outputVolume;
+}
+- (float) outputVolume;
+- (void) setOutputVolume: (float)volume;
+@end
+
+/** A graph of planar float PCM sources, effects and mixers. Use a single
+ * sample rate and channel count. Configure connections while stopped.
+ * Live rendering requires SDL2. Offline rendering needs no audio device.
+ * Use one control thread and never change the graph from a render block. */
 @interface AVAudioEngine : NSObject
 {
-  AVAudioNode *_mainMixerNode;
+  AVAudioMixerNode *_mainMixerNode;
+  NSMutableSet *_nodes;
+  AVAudioFormat *_manualFormat;
+  AVAudioFrameCount _maximumFrames;
+  AVAudioFramePosition _sampleTime;
+  unsigned int _device;
+  int _renderStatus;
   BOOL _running;
+  BOOL _paused;
+  BOOL _rendering;
 }
-
-/**
- * Requests attachment of <var>node</var> to the engine. Currently has no
- * effect because audio graph processing is not implemented.
- */
 - (void) attachNode: (AVAudioNode *)node;
-
-/**
- * Requests a connection from <var>node1</var> to <var>node2</var> using
- * <var>format</var>. Currently has no effect because audio graph processing
- * is not implemented.
- */
+- (void) detachNode: (AVAudioNode *)node;
+- (NSSet *) attachedNodes;
+/** Each node feeds one destination. Mixers sum multiple inputs. */
 - (void) connect: (AVAudioNode *)node1
               to: (AVAudioNode *)node2
           format: (AVAudioFormat *)format;
-
-/**
- * Marks the engine as running and returns YES. Currently performs no audio
- * processing and does not modify <var>outError</var>.
- */
+- (void) disconnectNodeInput: (AVAudioNode *)node;
+- (void) disconnectNodeOutput: (AVAudioNode *)node;
+- (AVAudioMixerNode *) mainMixerNode;
 - (BOOL) startAndReturnError: (NSError **)outError;
-
-/**
- * Clears the engine running flag. No audio graph processing is currently
- * implemented.
- */
-- (void) stop;
-
-/**
- * Returns YES if the engine has been marked as running.
- */
 - (BOOL) isRunning;
-
-/**
- * Returns the engine's placeholder mixer node.
- */
-- (AVAudioNode *) mainMixerNode;
-
+/** Suspends rendering. Start again to continue from the same sample. */
+- (void) pause;
+/** Stops the device, resets sample time and frees graph buffers. */
+- (void) stop;
+- (void) reset;
+/** GNUstep extension. Status from the last failed live source callback. */
+- (OSStatus) lastRenderStatus;
+/** Only offline manual rendering is supported. */
+- (BOOL) enableManualRenderingMode: (AVAudioEngineManualRenderingMode)mode
+                           format: (AVAudioFormat *)format
+                maximumFrameCount: (AVAudioFrameCount)count
+                            error: (NSError **)error;
+- (void) disableManualRenderingMode;
+- (BOOL) isInManualRenderingMode;
+- (AVAudioFormat *) manualRenderingFormat;
+- (AVAudioFrameCount) manualRenderingMaximumFrameCount;
+- (AVAudioFramePosition) manualRenderingSampleTime;
+- (AVAudioEngineManualRenderingStatus) renderOffline: (AVAudioFrameCount)frames
+                                    toBuffer: (AVAudioPCMBuffer *)buffer
+                                       error: (NSError **)error;
 @end
-
 #endif
-
 #endif

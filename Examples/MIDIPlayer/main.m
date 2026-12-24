@@ -3,6 +3,7 @@
    Author: Gregory Casamento <greg.casamento@gmail.com>
    This example is free software under the GNU GPL, version 3 or later.
  */
+#include <math.h>
 #import <AppKit/AppKit.h>
 #import <AVFoundation/AVFoundation.h>
 
@@ -183,12 +184,19 @@ AddLabel(NSView *view, NSRect frame, NSString *text)
 - (void) play: (id)sender
 {
   if (_player == nil) return;
-  /* Stop releases the backend. Preparing again restarts from the beginning. */
-  [_player stop];
+  if ([_player isPlaying])
+    {
+      [_player stop];
+      _wasPlaying = NO;
+      [_play setTitle: @"Resume"];
+      [_status setStringValue: [NSString stringWithFormat:
+        @"Paused at %.1f s", [_player currentPosition]]];
+      return;
+    }
   [_player setRate: [_rate floatValue]];
   [_player play: nil];
   _wasPlaying = [_player isPlaying];
-  [_play setEnabled: !_wasPlaying];
+  [_play setTitle: _wasPlaying ? @"Pause" : @"Play"];
   [_stop setEnabled: _wasPlaying];
   if (!_wasPlaying)
     {
@@ -202,7 +210,9 @@ AddLabel(NSView *view, NSRect frame, NSString *text)
 - (void) stop: (id)sender
 {
   [_player stop];
+  [_player setCurrentPosition: 0.0];
   _wasPlaying = NO;
+  [_play setTitle: @"Play"];
   [_play setEnabled: _player != nil];
   [_stop setEnabled: NO];
   [_status setStringValue: @"Stopped — Play restarts from the beginning"];
@@ -229,15 +239,35 @@ AddLabel(NSView *view, NSRect frame, NSString *text)
 
 - (void) smoke: (NSTimer *)timer
 {
+  NSTimeInterval paused;
+  NSTimeInterval resumed;
+
   if (![_player isPlaying] || [_player currentPosition] <= 0) exit(2);
+  [self play: _play]; /* Pause */
+  paused = [_player currentPosition];
+  [NSThread sleepForTimeInterval: 0.2];
+  if ([_player isPlaying] || paused <= 0 || [_player currentPosition] != paused)
+    exit(3);
+
   [_rate setDoubleValue: 1.5];
   [self changeRate: _rate];
-  if ([_player rate] != 1.5f) exit(3);
-  [self stop: nil];
-  if ([_player isPlaying]) exit(4);
-  [self play: nil];
-  if (![_player isPlaying]) exit(5);
-  NSLog(@"PASS: MIDI open, play, progress, speed, stop and restart");
+  if ([_player rate] != 1.5f || fabs([_player currentPosition] - paused) > 0.01)
+    exit(4);
+  [self play: _play]; /* Resume */
+  [NSThread sleepForTimeInterval: 0.2];
+  resumed = [_player currentPosition];
+  NSLog(@"Paused at %.3f s, resumed to %.3f s", paused, resumed);
+  if (![_player isPlaying] || resumed <= paused || resumed > paused + 0.6)
+    exit(5);
+
+  [self play: _play];
+  [self stop: _stop];
+  if ([_player isPlaying] || [_player currentPosition] != 0.0) exit(6);
+  [self play: _play];
+  [NSThread sleepForTimeInterval: 0.2];
+  if (![_player isPlaying] || [_player currentPosition] <= 0
+      || [_player currentPosition] >= paused) exit(7);
+  NSLog(@"PASS: MIDI progress, pause, speed change, resume, stop and rewind");
   [NSApp terminate: self];
 }
 

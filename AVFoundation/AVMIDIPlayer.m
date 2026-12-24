@@ -12,10 +12,7 @@
 #import <Foundation/NSArray.h>
 #import <Foundation/NSDictionary.h>
 #import <Foundation/NSFileManager.h>
-#import <Foundation/NSAutoreleasePool.h>
-#import <Foundation/NSLock.h>
 #import <Foundation/NSString.h>
-#import <Foundation/NSThread.h>
 
 #if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
 #include <fluidsynth.h>
@@ -195,6 +192,10 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
 }
 #endif
 
+@interface AVMIDIPlayer (Private)
+- (void) _destroyFluidSynthObjects;
+@end
+
 @implementation AVMIDIPlayer
 
 - (id) initWithContentsOfURL: (NSURL *)inURL
@@ -206,7 +207,6 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
     {
       ASSIGN(_url, inURL);
       ASSIGN(_soundBankURL, bankURL);
-      _playbackCondition = [NSCondition new];
       _rate = 1.0;
       if ([self prepareToPlay] == NO && outError != NULL)
         {
@@ -230,7 +230,6 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
     {
       ASSIGN(_data, data);
       ASSIGN(_soundBankURL, bankURL);
-      _playbackCondition = [NSCondition new];
       _rate = 1.0;
       if ([self prepareToPlay] == NO && outError != NULL)
         {
@@ -247,14 +246,12 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
 
 - (void) dealloc
 {
-  [self stop];
+  [self _destroyFluidSynthObjects];
   RELEASE(_url);
   RELEASE(_data);
   RELEASE(_soundBankURL);
   RELEASE(_error);
   RELEASE(_completionHandler);
-  RELEASE(_playbackCondition);
-  RELEASE(_playbackThread);
   [super dealloc];
 }
 
@@ -323,22 +320,27 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
   return NO;
 }
 
+#if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
+- (NSTimeInterval) _secondsPerTick
+{
+  int division = fluid_player_get_division(_player);
+  int tempo = fluid_player_get_midi_tempo(_player);
+
+  /* FluidSynth reports microseconds per beat with the rate applied.
+     Undo that scaling to keep positions in the MIDI file's time. */
+  if (division <= 0 || tempo <= 0)
+    return 0.0;
+  return (double)tempo * _rate / (1000000.0 * division);
+}
+
 - (void) _updateDuration
 {
-#if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
-  int totalTicks;
-  int division;
-  int bpm;
+  int totalTicks = fluid_player_get_total_ticks(_player);
 
-  totalTicks = fluid_player_get_total_ticks((fluid_player_t *)_player);
-  division = fluid_player_get_division((fluid_player_t *)_player);
-  bpm = fluid_player_get_bpm((fluid_player_t *)_player);
-  if (totalTicks > 0 && division > 0 && bpm > 0)
-    {
-      _duration = ((double)totalTicks / (double)division) * (60.0 / (double)bpm);
-    }
-#endif
+  if (totalTicks > 0)
+    _duration = totalTicks * [self _secondsPerTick];
 }
+#endif
 
 - (void) _destroyFluidSynthAudioDriver
 {
@@ -351,86 +353,29 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
 #endif
 }
 
-- (void) _silenceFluidSynth
-{
-#if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
-  if (_synth != NULL)
-    {
-      int channelCount;
-      int channel;
-
-      channelCount = fluid_synth_count_midi_channels((fluid_synth_t *)_synth);
-      for (channel = 0; channel < channelCount; channel++)
-        {
-          fluid_synth_all_sounds_off((fluid_synth_t *)_synth, channel);
-        }
-      fluid_synth_system_reset((fluid_synth_t *)_synth);
-    }
-#endif
-}
-
 - (void) _destroyFluidSynthObjects
 {
-  [self _stopPlaybackThread];
-
-  [_playbackCondition lock];
-    {
 #if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
-      if (_player != NULL)
-        {
-          fluid_player_stop((fluid_player_t *)_player);
-          delete_fluid_player((fluid_player_t *)_player);
-          _player = NULL;
-        }
-      [self _destroyFluidSynthAudioDriver];
-      if (_synth != NULL)
-        {
-          delete_fluid_synth((fluid_synth_t *)_synth);
-          _synth = NULL;
-        }
-      if (_settings != NULL)
-        {
-          delete_fluid_settings((fluid_settings_t *)_settings);
-          _settings = NULL;
-        }
-#endif
-      _prepared = NO;
-      _playing = NO;
-    }
-  [_playbackCondition unlock];
-}
-
-- (void) _stopPlaybackThread
-{
-#if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
-  void *player;
-
-  player = NULL;
-  [_playbackCondition lock];
+  [self _destroyFluidSynthAudioDriver];
+  if (_player != NULL)
     {
-      _stopRequested = YES;
-      _playing = NO;
-      player = _player;
+      fluid_player_stop((fluid_player_t *)_player);
+      delete_fluid_player((fluid_player_t *)_player);
+      _player = NULL;
     }
-  [_playbackCondition unlock];
-
-  if (player != NULL)
+  if (_synth != NULL)
     {
-      fluid_player_stop((fluid_player_t *)player);
+      delete_fluid_synth((fluid_synth_t *)_synth);
+      _synth = NULL;
     }
-  [self _silenceFluidSynth];
-
-  if (_playbackCondition != nil)
+  if (_settings != NULL)
     {
-      [_playbackCondition lock];
-      while (_playbackThreadRunning == YES
-        && _playbackThread != [NSThread currentThread])
-        {
-          [_playbackCondition wait];
-        }
-      [_playbackCondition unlock];
+      delete_fluid_settings((fluid_settings_t *)_settings);
+      _settings = NULL;
     }
 #endif
+  _prepared = NO;
+  _currentPosition = 0.0;
 }
 
 - (BOOL) _createFluidSynthAudioDriver
@@ -549,6 +494,9 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
       return NO;
     }
 
+  /* Advance MIDI only as the driver renders samples. */
+  fluid_settings_setstr((fluid_settings_t *)_settings,
+    "player.timing-source", "sample");
   _synth = new_fluid_synth((fluid_settings_t *)_settings);
   if (_synth == NULL)
     {
@@ -588,116 +536,60 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
 #endif
 }
 
-- (void) _runPlaybackThread
-{
-  AVMIDIPlayerCompletionHandler completionHandler;
-  BOOL playStarted;
-  BOOL stopped;
-  void *player;
-
-  completionHandler = nil;
-  playStarted = NO;
-  stopped = NO;
-  player = NULL;
-
-#if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
-  [_playbackCondition lock];
-    {
-      ASSIGN(_playbackThread, [NSThread currentThread]);
-      if (_stopRequested == NO)
-        {
-          player = _player;
-        }
-    }
-  [_playbackCondition unlock];
-
-  if (player != NULL)
-    {
-      if (fluid_player_play((fluid_player_t *)player) == FLUID_OK)
-        {
-          playStarted = YES;
-          fluid_player_join((fluid_player_t *)player);
-        }
-      else
-        {
-          [self _setErrorCode: AVMIDIPlayerBackendError
-                  description: @"Unable to start MIDI playback."];
-        }
-    }
-#endif
-
-  [_playbackCondition lock];
-    {
-      stopped = _stopRequested;
-      completionHandler = RETAIN(_completionHandler);
-      _playing = NO;
-    }
-
-  _playbackThreadRunning = NO;
-  DESTROY(_playbackThread);
-  [_playbackCondition broadcast];
-  [_playbackCondition unlock];
-
-  (void)playStarted;
-  (void)stopped;
-
-  RELEASE(completionHandler);
-}
-
-+ (void) _playbackThread: (AVMIDIPlayer *)player
-{
-  NSAutoreleasePool *pool;
-
-  pool = [NSAutoreleasePool new];
-  [player _runPlaybackThread];
-  RELEASE(player);
-  RELEASE(pool);
-}
-
 - (void) play: (AVMIDIPlayerCompletionHandler)completionHandler
 {
 #if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
-  if ([self prepareToPlay] == NO)
+  @synchronized(self)
     {
-      return;
-    }
-  if (_playing == YES)
-    {
-      return;
-    }
-  if ([self _createFluidSynthAudioDriver] == NO)
-    {
-      return;
-    }
+      BOOL resuming;
 
-  [_playbackCondition lock];
-    {
-      if (_playing == YES || _playbackThreadRunning == YES)
+      if ([self isPlaying])
+        return;
+      if (_player != NULL
+        && fluid_player_get_status(_player) == FLUID_PLAYER_DONE)
+        [self _destroyFluidSynthObjects];
+      if (![self prepareToPlay])
+        return;
+      resuming = fluid_player_get_status(_player) == FLUID_PLAYER_PLAYING;
+      if (![self _createFluidSynthAudioDriver])
+        return;
+
+      /* fluid_player_play is asynchronous. A suspended player only needs
+         its sample clock restarted by the new driver. */
+      if (!resuming && fluid_player_play(_player) != FLUID_OK)
         {
-          [_playbackCondition unlock];
+          [self _destroyFluidSynthAudioDriver];
+          [self _setErrorCode: AVMIDIPlayerBackendError
+                  description: @"Unable to start MIDI playback."];
           return;
         }
       ASSIGNCOPY(_completionHandler, completionHandler);
-      _stopRequested = NO;
-      _playing = YES;
-      _playbackThreadRunning = YES;
+      DESTROY(_error);
     }
-  [_playbackCondition unlock];
-
-  [NSThread detachNewThreadSelector: @selector(_playbackThread:)
-                           toTarget: [self class]
-                         withObject: RETAIN(self)];
 #endif
 }
 
 - (void) stop
 {
-  [self _destroyFluidSynthObjects];
+  @synchronized(self)
+    {
+      /* Freeze the sample clock, including sustained voices and controllers.
+         No thread waits in fluid_player_join while output is suspended. */
+      [self _destroyFluidSynthAudioDriver];
+    }
 }
 
 - (BOOL) isPlaying
 {
-  return _playing;
+#if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
+  @synchronized(self)
+    {
+      return _audioDriver != NULL && _player != NULL
+        && fluid_player_get_status(_player) == FLUID_PLAYER_PLAYING;
+    }
+#else
+  return NO;
+#endif
 }
 
 - (NSError *) error
@@ -712,51 +604,41 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
 
 - (NSTimeInterval) currentPosition
 {
-#if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
-  int tick;
-  int division;
-  int bpm;
-
-  if (_player != NULL)
+  @synchronized(self)
     {
-      tick = fluid_player_get_current_tick((fluid_player_t *)_player);
-      division = fluid_player_get_division((fluid_player_t *)_player);
-      bpm = fluid_player_get_bpm((fluid_player_t *)_player);
-      if (tick >= 0 && division > 0 && bpm > 0)
+#if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
+      if (_player != NULL)
         {
-          _currentPosition = ((double)tick / (double)division)
-            * (60.0 / (double)bpm);
+          int tick = fluid_player_get_current_tick(_player);
+          NSTimeInterval secondsPerTick = [self _secondsPerTick];
+
+          if (tick >= 0 && secondsPerTick > 0)
+            _currentPosition = tick * secondsPerTick;
         }
-    }
 #endif
-  return _currentPosition;
+      return _currentPosition;
+    }
 }
 
 - (void) setCurrentPosition: (NSTimeInterval)position
 {
+  @synchronized(self)
+    {
+      _currentPosition = MAX(0.0, position);
 #if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
-  int division;
-  int bpm;
-  int tick;
-
-  if (position < 0.0)
-    {
-      position = 0.0;
-    }
-  _currentPosition = position;
-  if (_player != NULL)
-    {
-      division = fluid_player_get_division((fluid_player_t *)_player);
-      bpm = fluid_player_get_bpm((fluid_player_t *)_player);
-      if (division > 0 && bpm > 0)
+      if (_player == NULL)
+        return;
+      if (_currentPosition == 0.0 && _audioDriver == NULL)
         {
-          tick = (int)((position * (double)bpm * (double)division) / 60.0);
-          fluid_player_seek((fluid_player_t *)_player, tick);
+          /* Rewind also clears any voices held across a pause. */
+          [self _destroyFluidSynthObjects];
+          return;
         }
-    }
-#else
-  _currentPosition = position;
+      NSTimeInterval secondsPerTick = [self _secondsPerTick];
+      if (secondsPerTick > 0)
+        fluid_player_seek(_player, (int)(_currentPosition / secondsPerTick + 0.5));
 #endif
+    }
 }
 
 - (float) rate
@@ -770,14 +652,14 @@ AVMIDIPlayerAvailableFluidSynthDrivers(fluid_settings_t *settings)
     {
       rate = 1.0;
     }
-  _rate = rate;
-#if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
-  if (_player != NULL)
+  @synchronized(self)
     {
-      fluid_player_set_tempo((fluid_player_t *)_player,
-        FLUID_PLAYER_TEMPO_INTERNAL, _rate);
-    }
+      _rate = rate;
+#if defined(AVFOUNDATION_HAVE_FLUIDSYNTH)
+      if (_player != NULL)
+        fluid_player_set_tempo(_player, FLUID_PLAYER_TEMPO_INTERNAL, _rate);
 #endif
+    }
 }
 
 @end

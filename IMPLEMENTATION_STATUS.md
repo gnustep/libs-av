@@ -210,9 +210,12 @@ still contain stubs; this inventory covers the initially empty classes.
 - AVAudioMixInputParameters
   Track settings and volume automation lookup.
 - AVAudioNode
-  Disconnected audio-node inspection; graph processing unavailable.
+  Connected bus inspection, source callbacks, mixer gain, offline PCM
+  rendering and SDL2 output through AVAudioEngine. All connected nodes
+  share a planar float format. Stop the engine to change the graph.
 - AVAudioUnitEffect
-  Effect bypass configuration; signal processing unavailable.
+  Stateful EQ, delay and reverb, parameter trees, state restoration and
+  bypass. Built-in units only. The MIDI instrument is a sine synthesizer.
 - AVCaptureAudioDataOutput
   Output settings; capture unavailable.
 - AVCaptureAutoExposureBracketedStillImageSettings

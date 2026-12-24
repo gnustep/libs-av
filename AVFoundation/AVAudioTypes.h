@@ -25,6 +25,7 @@ typedef unsigned int UInt32;
 typedef unsigned char UInt8;
 typedef double Float64;
 typedef float Float32;
+enum { kAudioTimeStampSampleTimeValid = 1 };
 
 #ifndef noErr
 #define noErr 0

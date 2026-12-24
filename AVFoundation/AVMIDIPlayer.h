@@ -36,6 +36,7 @@ typedef id AVMIDIPlayerCompletionHandler;
   AVMIDIPlayerCompletionHandler _completionHandler;
   NSTimeInterval _duration;
   NSTimeInterval _currentPosition;
+  /* Legacy playback thread fields retained for binary compatibility. */
   NSCondition *_playbackCondition;
   NSThread *_playbackThread;
   float _rate;
@@ -79,7 +80,8 @@ typedef id AVMIDIPlayerCompletionHandler;
 - (void) play: (AVMIDIPlayerCompletionHandler)completionHandler;
 
 /**
- * Stops playback.
+ * Stops output at the current position. The next -play: resumes there.
+ * Set currentPosition to zero after stopping to rewind.
  */
 - (void) stop;
 

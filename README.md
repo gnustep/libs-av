@@ -164,6 +164,63 @@ not implemented.
 Run `Tests/run-audio-player.sh` with FFmpeg and SDL2 available to exercise MP3
 playback with a dummy audio device and verify audio-device failure handling.
 
+### AVAudioEngine and built-in audio units
+
+Connect an `AVAudioSourceNode` or `AVAudioUnitMIDIInstrument` through effects
+to the main mixer. Mixers accept multiple inputs. Each node feeds one
+destination. The graph uses one sample rate and channel count throughout,
+with one float PCM buffer per channel. The following example renders a
+short A4 tone through a delay without an audio device.
+
+```objc
+AVAudioEngine *engine = [[AVAudioEngine alloc] init];
+AVAudioFormat *format = [[AVAudioFormat alloc]
+  initStandardFormatWithSampleRate: 48000 channels: 2];
+AVAudioPCMBuffer *buffer = [[AVAudioPCMBuffer alloc]
+  initWithPCMFormat: format frameCapacity: 4096];
+AVAudioUnitMIDIInstrument *tone = [[AVAudioUnitMIDIInstrument alloc] init];
+AVAudioUnitDelay *delay = [[AVAudioUnitDelay alloc] init];
+NSError *error = nil;
+
+[delay setDelayTime: 0.025];
+[engine attachNode: tone];
+[engine attachNode: delay];
+[engine connect: tone to: delay format: format];
+[engine connect: delay to: [engine mainMixerNode] format: format];
+if ([engine enableManualRenderingMode: AVAudioEngineManualRenderingModeOffline
+                               format: format maximumFrameCount: 4096 error: &error]
+    && [engine startAndReturnError: &error])
+  {
+    [tone sendMIDIEvent: 0x90 data1: 69 data2: 100];
+    if ([engine renderOffline: 4096 toBuffer: buffer error: &error]
+        == AVAudioEngineManualRenderingStatusSuccess)
+      NSLog(@"Rendered %u frames", [buffer frameLength]);
+  }
+if (error) NSLog(@"%@", error);
+[engine stop];
+[tone release];
+[delay release];
+[engine release];
+[buffer release];
+[format release];
+```
+
+For live output, leave manual mode disabled and start the engine with SDL2
+available. Keep the engine alive while it plays. Source callbacks run on the
+SDL audio thread during playback and on the caller's thread during offline
+rendering. Supply audio through the provided buffers. Avoid blocking or
+controlling the engine inside a callback. A live source error silences the
+output and is available through `lastRenderStatus`. Stop before restarting
+after an error. Pause preserves sample time and effect history, reset clears
+them, and stop also releases rendering resources.
+
+The component manager discovers the built-in EQ, delay, reverb and sine
+instrument. Parameters and `fullState` share the live effect settings.
+The MIDI instrument handles note on, note off and all notes off, with a
+single shared set of pitches across MIDI channels. External Audio Unit
+plug-ins, hardware input and sample-rate conversion are unsupported.
+Run `sh Tests/run-audio-engine.sh` to check the graph and effects.
+
 ### AVSpeechSynthesizer
 
 Install the eSpeak NG shared library and voice data (on Debian,
