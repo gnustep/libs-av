@@ -8,20 +8,33 @@
 */
 
 #import <AVFoundation/AVCaptureSynchronizedDepthData.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVDepthData.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureSynchronizedDepthData
+@synthesize depthData = _depthData;
 
-- (id) init
+- (id) initWithDepthData: (AVDepthData *)data timestamp: (CMTime)timestamp
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCaptureSynchronizedDepthData (camera capture)");
-  return nil;
+  if ((self = [super init]))
+    {
+      ASSIGN(_depthData, data);
+      _timestamp = timestamp;
+    }
+  return self;
+}
+
+- (BOOL) depthDataWasDropped
+{
+  return _depthData == nil;
+}
+
+- (void) dealloc
+{
+  RELEASE(_depthData);
+  DEALLOC
 }
 
 @end
-
 #endif

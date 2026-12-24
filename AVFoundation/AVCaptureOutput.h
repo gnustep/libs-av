@@ -21,8 +21,7 @@
 }
 
 /**
- * Returns the capture connection for <var>mediaType</var>. Currently
- * returns nil because no capture backend is available.
+ * Returns the first connection with a port of <var>mediaType</var>.
  */
 - (id) connectionWithMediaType: (NSString *)mediaType;
 

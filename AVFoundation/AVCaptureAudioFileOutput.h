@@ -10,17 +10,19 @@
 #ifndef _AVCaptureAudioFileOutput_h_GNUSTEP_INCLUDE
 #define _AVCaptureAudioFileOutput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVCaptureFileOutput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVCaptureFileOutput.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class GSAVSampleBuffer;
 
 @interface AVCaptureAudioFileOutput : AVCaptureFileOutput
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (NSString *) mediaType;
+
+- (NSString *) fileType;
+
+- (NSDictionary *) settingsForSample: (GSAVSampleBuffer *)sample;
 @end
-
 #endif
-
 #endif

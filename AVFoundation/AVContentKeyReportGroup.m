@@ -8,8 +8,7 @@
 */
 
 #import <AVFoundation/AVContentKeyReportGroup.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVContentKeyRequest.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
@@ -17,11 +16,36 @@
 
 - (id) init
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVContentKeyReportGroup (DRM)");
-  return nil;
+  if ((self = [super init]))
+    {
+      _requests = [NSMutableArray new];
+    }
+  return self;
+}
+
+- (void) addContentKeyRequest: (AVContentKeyRequest *)request
+{
+  if (request && ![_requests containsObject: request])
+    [_requests addObject: request];
+}
+
+- (NSArray *) contentKeyRequests
+{
+  return AUTORELEASE([_requests copy]);
+}
+
+- (void) expire
+{
+  for (AVContentKeyRequest *request in _requests)
+    [request cancel];
+  [_requests removeAllObjects];
+}
+
+- (void) dealloc
+{
+  RELEASE(_requests);
+  DEALLOC
 }
 
 @end
-
 #endif

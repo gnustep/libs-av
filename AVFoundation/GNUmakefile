@@ -208,6 +208,8 @@ AVMediaFormat.m \
 AVError.m \
 GSAVMediaSettings.m \
 GSAVMediaBackend.m \
+GSAVTrackMixer.m \
+GSAVRunLoopTimer.m \
 AVAsset.m \
 AVURLAsset.m \
 AVAssetTrack.m \

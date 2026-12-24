@@ -9,6 +9,7 @@
 
 #import <AVFoundation/AVCaptureDeviceDiscoverySession.h>
 #import <Foundation/Foundation.h>
+#import "AVCaptureDevice.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
@@ -39,7 +40,12 @@
                             mediaType: (NSString *)mediaType
                              position: (NSInteger)position
 {
-  return AUTORELEASE([[self alloc] init]);
+  AVCaptureDeviceDiscoverySession *session = AUTORELEASE([[self alloc] init]);
+  if (position == 0 && [deviceTypes count] == 0)
+    ASSIGNCOPY(session->_devices, mediaType
+      ? [AVCaptureDevice devicesWithMediaType: mediaType]
+      : [AVCaptureDevice devices]);
+  return session;
 }
 
 @end

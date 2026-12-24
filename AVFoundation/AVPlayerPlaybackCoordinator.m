@@ -8,21 +8,37 @@
 */
 
 #import <AVFoundation/AVPlayerPlaybackCoordinator.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVPlaybackCoordinationMedium.h>
+#import <AVFoundation/AVPlayer.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVPlayerPlaybackCoordinator
+@synthesize player = _player;
 
-- (id) init
+- (id) initWithPlayer: (AVPlayer *)player
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVPlayerPlaybackCoordinator"
-    @" (video output or playback coordination)");
-  return nil;
+  if ((self = [super init]))
+    {
+      ASSIGN(_player, player);
+      [_coordinationMedium addPlayer: player];
+    }
+  return self;
+}
+
+- (void) setCoordinationMedium: (AVPlaybackCoordinationMedium *)medium
+{
+  [_coordinationMedium removePlayer: _player];
+  [super setCoordinationMedium: medium];
+  [medium addPlayer: _player];
+}
+
+- (void) dealloc
+{
+  [_coordinationMedium removePlayer: _player];
+  RELEASE(_player);
+  DEALLOC
 }
 
 @end
-
 #endif

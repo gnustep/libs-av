@@ -10,17 +10,16 @@
 #ifndef _AVPlayerItemRenderedLegibleOutput_h_GNUSTEP_INCLUDE
 #define _AVPlayerItemRenderedLegibleOutput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVPlayerItemOutput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVPlayerItemLegibleOutput.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVRenderedCaptionImage;
 
-@interface AVPlayerItemRenderedLegibleOutput : AVPlayerItemOutput
+@interface AVPlayerItemRenderedLegibleOutput : AVPlayerItemLegibleOutput
 
-/** Unavailable until the required backend is integrated. */
-- (id) init;
+- (AVRenderedCaptionImage *) captionAtTime: (CMTime)time;
 @end
-
 #endif
-
 #endif

@@ -8,20 +8,48 @@
 */
 
 #import <AVFoundation/AVDepthData.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVCameraCalibrationData.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVDepthData
+@synthesize depthDataMap = _depthDataMap;
+@synthesize width = _width;
+@synthesize height = _height;
+@synthesize cameraCalibrationData = _cameraCalibrationData;
 
-- (id) init
+- (id) initWithData: (NSData *)data
+             width: (NSUInteger)width
+            height: (NSUInteger)height
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVDepthData (media processing)");
-  return nil;
+  if ((self = [super init]))
+    {
+      if (!height || !width || width > NSUIntegerMax / height / sizeof(float) ||
+          [data length] != width * height * sizeof(float))
+        {
+          RELEASE(self);
+          return nil;
+        }
+      ASSIGNCOPY(_depthDataMap, data);
+      _width = width;
+      _height = height;
+    }
+  return self;
+}
+
+- (float) valueAtX: (NSUInteger)x y: (NSUInteger)y
+{
+  if (x >= _width || y >= _height)
+    return NAN;
+  return ((const float *)[_depthDataMap bytes])[y * _width + x];
+}
+
+- (void) dealloc
+{
+  RELEASE(_depthDataMap);
+  RELEASE(_cameraCalibrationData);
+  DEALLOC
 }
 
 @end
-
 #endif

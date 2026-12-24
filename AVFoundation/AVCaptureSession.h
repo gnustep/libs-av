@@ -16,12 +16,16 @@
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
+@class GSAVSampleBuffer, NSTimer;
 @interface AVCaptureSession : NSObject
 {
   NSMutableArray * _inputs;
   NSMutableArray * _outputs;
   NSUInteger _configurationDepth;
   NSString * _sessionPreset;
+  NSTimer *_captureTimer;
+  GSAVSampleBuffer *_latestVideoFrame;
+  double _captureStart;
 }
 
 /**
@@ -79,22 +83,11 @@
  */
 - (void) commitConfiguration;
 
-/**
- * Returns NO because no capture backend is available.
- */
+/** Screen or audio capture runs on the starting thread's run loop. */
 - (BOOL) isRunning;
-
-/**
- * Raises NSInternalInconsistencyException because no capture backend is
- * available.
- */
 - (void) startRunning;
-
-/**
- * Stops capture. Currently has no effect because no capture provider is
- * active.
- */
 - (void) stopRunning;
+- (GSAVSampleBuffer *) latestVideoFrame;
 
 /**
  * Returns the stored capture session preset.

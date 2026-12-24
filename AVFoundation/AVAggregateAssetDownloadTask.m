@@ -8,20 +8,16 @@
 */
 
 #import <AVFoundation/AVAggregateAssetDownloadTask.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
 
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+#if GS_HAVE_NSURLSESSION && OS_API_VERSION(MAC_OS_X_VERSION_10_9, GS_API_LATEST)
 
 @implementation AVAggregateAssetDownloadTask
 
-- (id) init
+- (NSArray *) mediaSelections
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVAggregateAssetDownloadTask (media processing)");
-  return nil;
+  return [[self options] objectForKey: @"GNUstepMediaSelections"]
+           ?: [NSArray array];
 }
 
 @end
-
 #endif

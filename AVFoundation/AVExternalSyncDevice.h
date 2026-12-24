@@ -10,17 +10,22 @@
 #ifndef _AVExternalSyncDevice_h_GNUSTEP_INCLUDE
 #define _AVExternalSyncDevice_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVExternalSyncDevice : NSObject
+{
+  CMTime _referenceTime;
+  double _hostTime;
+}
+@property (nonatomic, readonly) CMTime referenceTime;
+@property (nonatomic, readonly) double hostTime;
 
-/** Unavailable until a external device discovery backend is integrated. */
-- (id) init;
+- (void) synchronizeToTime: (CMTime)time hostTime: (double)hostTime;
+
+- (CMTime) timeForHostTime: (double)hostTime;
 @end
-
 #endif
-
 #endif

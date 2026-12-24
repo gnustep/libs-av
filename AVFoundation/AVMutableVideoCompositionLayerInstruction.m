@@ -8,21 +8,47 @@
 */
 
 #import <AVFoundation/AVMutableVideoCompositionLayerInstruction.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVMutableVideoCompositionLayerInstruction
 
-- (id) init
++ (id) videoCompositionLayerInstruction
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVMutableVideoCompositionLayerInstruction"
-    @" (media processing)");
-  return nil;
+  return AUTORELEASE([self new]);
+}
+
+- (void) setTrackID: (CMPersistentTrackID)trackID
+{
+  _trackID = trackID;
+}
+
+- (void) setOpacity: (float)value atTime: (CMTime)time
+{
+  [self setOpacityRampFromStartOpacity: value
+                          toEndOpacity: value
+                             timeRange: CMTimeRangeMake(time, kCMTimeIndefinite)];
+}
+
+- (void) setOpacityRampFromStartOpacity: (float)start
+                          toEndOpacity: (float)end
+                             timeRange: (CMTimeRange)range
+{
+  if (!AVTimeIsNumeric(range.start)
+      || !(start >= 0 && start <= 1 && end >= 0 && end <= 1)
+      || (!(range.duration.flags & kCMTimeFlags_Indefinite)
+          && CMTimeGetSeconds(range.duration) <= 0))
+    [NSException raise: NSInvalidArgumentException format: @"Invalid opacity ramp"];
+  [_ramps
+    addObject: [NSDictionary
+                dictionaryWithObjectsAndKeys: [NSNumber numberWithFloat: start],
+                                             @"start",
+                                             [NSNumber numberWithFloat: end],
+                                             @"end",
+                                             [NSValue value:&range
+                                               withObjCType: @encode(CMTimeRange)],
+                                             @"range", nil]];
 }
 
 @end
-
 #endif

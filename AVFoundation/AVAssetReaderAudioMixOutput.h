@@ -10,17 +10,27 @@
 #ifndef _AVAssetReaderAudioMixOutput_h_GNUSTEP_INCLUDE
 #define _AVAssetReaderAudioMixOutput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVAssetReaderOutput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVAssetReaderTrackOutput.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVAudioMix;
 
-@interface AVAssetReaderAudioMixOutput : AVAssetReaderOutput
+@interface AVAssetReaderAudioMixOutput : AVAssetReaderTrackOutput
+{
+  NSArray *_audioTracks;
+  AVAudioMix *_audioMix;
+}
+@property (nonatomic, readonly) NSArray *audioTracks;
+@property (nonatomic, retain) AVAudioMix *audioMix;
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
++ (id) assetReaderAudioMixOutputWithAudioTracks: (NSArray *)tracks
+                                 audioSettings: (NSDictionary *)settings;
+
+- (id) initWithAudioTracks: (NSArray *)tracks
+            audioSettings: (NSDictionary *)settings;
+
+- (NSDictionary *) audioSettings;
 @end
-
 #endif
-
 #endif

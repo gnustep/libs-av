@@ -10,17 +10,16 @@
 #ifndef _AVCaptureSpatialAudioMetadataSampleGenerator_h_GNUSTEP_INCLUDE
 #define _AVCaptureSpatialAudioMetadataSampleGenerator_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVTimedMetadataGroup;
+@class GSAVSampleBuffer;
 
 @interface AVCaptureSpatialAudioMetadataSampleGenerator : NSObject
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (AVTimedMetadataGroup *) metadataForSampleBuffer: (GSAVSampleBuffer *)sample
+                                 channelPositions: (NSArray *)positions;
 @end
-
 #endif
-
 #endif

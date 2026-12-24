@@ -10,17 +10,31 @@
 #ifndef _AVAssetWriterInputPixelBufferAdaptor_h_GNUSTEP_INCLUDE
 #define _AVAssetWriterInputPixelBufferAdaptor_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVAssetWriterInput;
+@class GSAVSampleBuffer;
 
 @interface AVAssetWriterInputPixelBufferAdaptor : NSObject
+{
+  AVAssetWriterInput *_assetWriterInput;
+  NSDictionary *_sourcePixelBufferAttributes;
+}
+@property (nonatomic, readonly) AVAssetWriterInput *assetWriterInput;
+@property (nonatomic, readonly) NSDictionary *sourcePixelBufferAttributes;
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
++ (id) assetWriterInputPixelBufferAdaptorWithAssetWriterInput:
+        (AVAssetWriterInput *)input
+                                 sourcePixelBufferAttributes:
+                                   (NSDictionary *)attributes;
+
+- (id) initWithAssetWriterInput: (AVAssetWriterInput *)input
+   sourcePixelBufferAttributes: (NSDictionary *)attributes;
+
+- (BOOL) appendPixelBuffer: (GSAVSampleBuffer *)sample
+     withPresentationTime: (CMTime)time;
 @end
-
 #endif
-
 #endif

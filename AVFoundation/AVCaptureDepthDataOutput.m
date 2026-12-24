@@ -8,20 +8,28 @@
 */
 
 #import <AVFoundation/AVCaptureDepthDataOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVDepthData.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureDepthDataOutput
+@synthesize depthData = _depthData;
+@synthesize timestamp = _timestamp;
 
-- (id) init
+- (BOOL) appendDepthData: (AVDepthData *)data timestamp: (CMTime)time
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCaptureDepthDataOutput (camera capture)");
-  return nil;
+  if (![data depthDataMap] || !AVTimeIsNumeric(time))
+    return NO;
+  ASSIGN(_depthData, data);
+  _timestamp = time;
+  return YES;
+}
+
+- (void) dealloc
+{
+  RELEASE(_depthData);
+  DEALLOC
 }
 
 @end
-
 #endif

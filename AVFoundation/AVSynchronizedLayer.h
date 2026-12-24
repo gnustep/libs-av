@@ -10,17 +10,22 @@
 #ifndef _AVSynchronizedLayer_h_GNUSTEP_INCLUDE
 #define _AVSynchronizedLayer_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVPlayer;
+@class AVPlayerItem;
 
 @interface AVSynchronizedLayer : NSObject
+{
+  AVPlayerItem *_playerItem;
+}
+@property (nonatomic, readonly) AVPlayerItem *playerItem;
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
++ (id) synchronizedLayerWithPlayerItem: (AVPlayerItem *)item;
+
+- (CMTime) timeForPlayer: (AVPlayer *)player;
 @end
-
 #endif
-
 #endif

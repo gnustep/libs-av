@@ -10,17 +10,21 @@
 #ifndef _AVCaptureSystemZoomSlider_h_GNUSTEP_INCLUDE
 #define _AVCaptureSystemZoomSlider_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVCaptureControl.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVCaptureSlider.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVCaptureDevice;
 
-@interface AVCaptureSystemZoomSlider : AVCaptureControl
+@interface AVCaptureSystemZoomSlider : AVCaptureSlider
+{
+  AVCaptureDevice *_device;
+}
+@property (nonatomic, readonly) AVCaptureDevice *device;
 
-/** Unavailable until a camera capture backend is integrated. */
 - (id) init;
+
+- (id) initWithDevice: (AVCaptureDevice *)device;
 @end
-
 #endif
-
 #endif

@@ -10,17 +10,19 @@
 #ifndef _AVCaptureMovieFileOutput_h_GNUSTEP_INCLUDE
 #define _AVCaptureMovieFileOutput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVCaptureFileOutput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVCaptureFileOutput.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class GSAVSampleBuffer;
 
 @interface AVCaptureMovieFileOutput : AVCaptureFileOutput
+{
+  NSDictionary *_videoSettings;
+}
+@property (nonatomic, copy) NSDictionary *videoSettings;
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (NSDictionary *) settingsForSample: (GSAVSampleBuffer *)sample;
 @end
-
 #endif
-
 #endif

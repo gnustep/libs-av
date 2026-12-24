@@ -11,4 +11,4 @@ ${CC:-clang} $(gnustep-config --objc-flags) -I"$test_root" \
   -L"$test_library" -Wl,-rpath,"$test_library" -lAVFoundation \
   $(gnustep-config --base-libs)
 LD_LIBRARY_PATH="$test_library${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-  "$test_build/portable-models" "$test_root/Tests/backend-unavailable.txt"
+  "$test_build/portable-models" "$test_root/Tests/portable-backends.txt"

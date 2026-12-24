@@ -17,6 +17,7 @@
 @interface AVFragmentedAsset : AVURLAsset
 
 
+- (BOOL) refreshFragments;
 @end
 
 #endif

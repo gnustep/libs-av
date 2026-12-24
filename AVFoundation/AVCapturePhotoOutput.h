@@ -10,17 +10,33 @@
 #ifndef _AVCapturePhotoOutput_h_GNUSTEP_INCLUDE
 #define _AVCapturePhotoOutput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVCaptureOutput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVCaptureOutput.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVCapturePhoto;
+@class AVCapturePhotoSettings;
+@class GSAVSampleBuffer;
+@class AVCapturePhotoOutput;
+@protocol AVCapturePhotoCaptureDelegate
 
-@interface AVCapturePhotoOutput : AVCaptureOutput
-
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (void) captureOutput: (AVCapturePhotoOutput *)output
+  didFinishProcessingPhoto: (AVCapturePhoto *)photo
+                     error: (NSError *)error;
 @end
 
-#endif
+@interface AVCapturePhotoOutput : AVCaptureOutput
+{
+  GSAVSampleBuffer *_latestFrame;
+}
+@property (nonatomic, readonly) GSAVSampleBuffer *latestFrame;
 
+- (BOOL) appendSampleBuffer: (GSAVSampleBuffer *)sample;
+
+- (AVCapturePhoto *) photoWithSettings: (AVCapturePhotoSettings *)settings;
+
+- (void) capturePhotoWithSettings: (AVCapturePhotoSettings *)settings
+                        delegate: (id)delegate;
+@end
+#endif
 #endif

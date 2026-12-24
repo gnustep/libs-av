@@ -8,20 +8,15 @@
 */
 
 #import <AVFoundation/AVCaptureDeferredPhotoProxy.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureDeferredPhotoProxy
 
-- (id) init
+- (NSData *) deferredPhotoProxyDataRepresentation
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCaptureDeferredPhotoProxy (camera capture)");
-  return nil;
+  return [self fileDataRepresentation];
 }
 
 @end
-
 #endif

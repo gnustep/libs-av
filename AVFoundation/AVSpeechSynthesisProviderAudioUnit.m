@@ -8,21 +8,45 @@
 */
 
 #import <AVFoundation/AVSpeechSynthesisProviderAudioUnit.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVSpeechSynthesisVoice.h>
+#import <AVFoundation/AVSpeechSynthesizer.h>
+#import <AVFoundation/AVSpeechUtterance.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVSpeechSynthesisProviderAudioUnit
+@synthesize synthesizer = _synthesizer;
 
 - (id) init
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVSpeechSynthesisProviderAudioUnit"
-    @" (speech synthesis)");
-  return nil;
+  if ((self = [super init]))
+    {
+      _synthesizer = [AVSpeechSynthesizer new];
+    }
+  return self;
+}
+
+- (NSArray *) speechVoices
+{
+  return [AVSpeechSynthesisVoice speechVoices];
+}
+
+- (void) synthesizeUtterance: (AVSpeechUtterance *)utterance
+           toBufferCallback: (AVSpeechSynthesizerBufferCallback)callback
+{
+  [_synthesizer writeUtterance: utterance toBufferCallback: callback];
+}
+
+- (void) cancelSpeechRequest
+{
+  [_synthesizer stopSpeakingAtBoundary: AVSpeechBoundaryImmediate];
+}
+
+- (void) dealloc
+{
+  RELEASE(_synthesizer);
+  DEALLOC
 }
 
 @end
-
 #endif

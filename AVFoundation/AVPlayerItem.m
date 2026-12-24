@@ -9,6 +9,9 @@
 
 #import "AVPlayerItem.h"
 #import "AVPlayerItemVideoOutput.h"
+#import "AVPlayerItemLegibleOutput.h"
+#import "AVPlayerItemMetadataOutput.h"
+#import "AVMediaFormat.h"
 
 @implementation AVPlayerItem
 
@@ -70,7 +73,12 @@
 
 - (void) addOutput: (AVPlayerItemOutput *)output
 {
-  if (output && ![_outputs containsObject: output]) [_outputs addObject: output];
+  if (!output || [_outputs containsObject: output]) return;
+  if ([output isKindOfClass: [AVPlayerItemLegibleOutput class]])
+    [(AVPlayerItemLegibleOutput *)output loadCuesFromAsset: _asset];
+  if ([output isKindOfClass: [AVPlayerItemMetadataOutput class]])
+    [(AVPlayerItemMetadataOutput *)output loadMetadataFromAsset: _asset];
+  [_outputs addObject: output];
 }
 
 - (void) removeOutput: (AVPlayerItemOutput *)output

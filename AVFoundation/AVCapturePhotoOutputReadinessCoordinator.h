@@ -10,17 +10,20 @@
 #ifndef _AVCapturePhotoOutputReadinessCoordinator_h_GNUSTEP_INCLUDE
 #define _AVCapturePhotoOutputReadinessCoordinator_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVCapturePhotoOutput;
 
 @interface AVCapturePhotoOutputReadinessCoordinator : NSObject
+{
+  AVCapturePhotoOutput *_photoOutput;
+}
+@property (nonatomic, readonly) AVCapturePhotoOutput *photoOutput;
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (id) initWithPhotoOutput: (AVCapturePhotoOutput *)output;
+
+- (BOOL) isReadyForCapture;
 @end
-
 #endif
-
 #endif

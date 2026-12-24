@@ -10,17 +10,21 @@
 #ifndef _AVCaptureExternalDisplayConfiguration_h_GNUSTEP_INCLUDE
 #define _AVCaptureExternalDisplayConfiguration_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVCaptureExternalDisplayConfiguration : NSObject
+{
+  NSSize _displaySize;
+  double _refreshRate;
+}
+@property (nonatomic, readonly) NSSize displaySize;
+@property (nonatomic, readonly) double refreshRate;
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (id) initWithDisplaySize: (NSSize)size refreshRate: (double)rate;
+
+- (NSRect) frameForVideoSize: (NSSize)size;
 @end
-
 #endif
-
 #endif

@@ -57,6 +57,9 @@
  */
 - (BOOL) isCompressed;
 
+/** Container packet offset, or -1 if the demuxer did not supply one. */
+- (int64_t) sampleReferenceByteOffset;
+
 /**
  * Returns the sample's presentation timestamp.
  */

@@ -10,17 +10,22 @@
 #ifndef _AVCaptureSynchronizedSampleBufferData_h_GNUSTEP_INCLUDE
 #define _AVCaptureSynchronizedSampleBufferData_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVCaptureSynchronizedData.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVCaptureSynchronizedData.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class GSAVSampleBuffer;
 
 @interface AVCaptureSynchronizedSampleBufferData : AVCaptureSynchronizedData
+{
+  GSAVSampleBuffer *_sampleBuffer;
+}
+@property (nonatomic, readonly) GSAVSampleBuffer *sampleBuffer;
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (id) initWithSampleBuffer: (GSAVSampleBuffer *)data timestamp: (CMTime)timestamp;
+
+- (BOOL) sampleBufferWasDropped;
 @end
-
 #endif
-
 #endif

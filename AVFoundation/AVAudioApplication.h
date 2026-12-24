@@ -10,17 +10,21 @@
 #ifndef _AVAudioApplication_h_GNUSTEP_INCLUDE
 #define _AVAudioApplication_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVAudioApplication : NSObject
+{
+  BOOL _inputMuted;
+}
+@property (nonatomic, readonly) BOOL inputMuted;
 
-/** Unavailable until a audio routing or recording backend is integrated. */
-- (id) init;
++ (id) sharedInstance;
+
+- (BOOL) setInputMuted: (BOOL)muted error: (NSError **)error;
+
+- (BOOL) isInputMuted;
 @end
-
 #endif
-
 #endif

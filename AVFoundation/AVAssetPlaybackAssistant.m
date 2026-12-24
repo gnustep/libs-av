@@ -8,25 +8,42 @@
 */
 
 #import <AVFoundation/AVAssetPlaybackAssistant.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVAsset.h>
+#import <AVFoundation/AVAssetTrack.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVAssetPlaybackAssistant
-
-- (id) init
-{
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVAssetPlaybackAssistant (media processing)");
-  return nil;
-}
+@synthesize asset = _asset;
 
 + (id) assetPlaybackAssistantWithAsset: (AVAsset *)asset
 {
-  return nil;
+  if (!asset)
+    return nil;
+  AVAssetPlaybackAssistant *a = AUTORELEASE([self new]);
+  a->_asset = RETAIN(asset);
+  return a;
+}
+
+- (BOOL) isPlayable
+{
+  return [_asset isPlayable];
+}
+
+- (NSArray *) playbackConfigurationOptions
+{
+  NSMutableArray *options = [NSMutableArray array];
+  for (AVAssetTrack *track in [_asset tracks])
+    if (![options containsObject: [track mediaType]])
+      [options addObject: [track mediaType]];
+  return options;
+}
+
+- (void) dealloc
+{
+  RELEASE(_asset);
+  DEALLOC
 }
 
 @end
-
 #endif

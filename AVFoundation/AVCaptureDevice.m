@@ -9,34 +9,49 @@
 
 #import <AVFoundation/AVCaptureDevice.h>
 #import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import "AVAudioSession.h"
+#import "AVMediaFormat.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
-
 @implementation AVCaptureDevice
 
 + (NSArray *) devices
 {
-  return [NSArray array];
+  NSMutableArray *devices = [NSMutableArray array];
+  for (NSString *name in [[AVAudioSession sharedInstance] availableInputs])
+    {
+      AVCaptureDevice *device = AUTORELEASE([self new]);
+      device->_localizedName = [name copy];
+      [devices addObject: device];
+    }
+  return devices;
 }
 
 + (NSArray *) devicesWithMediaType: (NSString *)mediaType
 {
-  return [NSArray array];
+  return [mediaType isEqual: AVMediaTypeAudio] ? [self devices] : [NSArray array];
 }
 
 + (id) defaultDeviceWithMediaType: (NSString *)mediaType
 {
-  return nil;
+  return [[self devicesWithMediaType: mediaType] firstObject];
 }
 
-- (id) init
+- (NSString *) localizedName
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"Capture device creation");
-  return nil;
+  return _localizedName;
 }
 
+- (BOOL) hasMediaType: (NSString *)mediaType
+{
+  return _localizedName && [mediaType isEqual: AVMediaTypeAudio];
+}
+
+- (void) dealloc
+{
+  RELEASE(_localizedName);
+  DEALLOC
+}
 @end
 
 #endif

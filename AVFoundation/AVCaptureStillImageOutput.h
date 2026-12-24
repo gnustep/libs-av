@@ -10,17 +10,14 @@
 #ifndef _AVCaptureStillImageOutput_h_GNUSTEP_INCLUDE
 #define _AVCaptureStillImageOutput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVCaptureOutput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVCapturePhotoOutput.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
-@interface AVCaptureStillImageOutput : AVCaptureOutput
+@interface AVCaptureStillImageOutput : AVCapturePhotoOutput
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (NSData *) captureStillImage;
 @end
-
 #endif
-
 #endif

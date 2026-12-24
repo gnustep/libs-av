@@ -8,21 +8,16 @@
 */
 
 #import <AVFoundation/AVPlayerItemSampleBufferOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/GSAVSampleBuffer.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVPlayerItemSampleBufferOutput
 
-- (id) init
+- (GSAVSampleBuffer *) copySampleBufferForItemTime: (CMTime)time
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVPlayerItemSampleBufferOutput"
-    @" (video output or playback coordination)");
-  return nil;
+  return [self copySampleBufferForItemTime: time itemTimeForDisplay: NULL];
 }
 
 @end
-
 #endif

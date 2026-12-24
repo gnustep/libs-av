@@ -17,6 +17,7 @@
 @interface AVFragmentedMovie : AVMovie
 
 
+- (BOOL) refreshFragments;
 @end
 
 #endif

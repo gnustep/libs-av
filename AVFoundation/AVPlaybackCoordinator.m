@@ -8,20 +8,32 @@
 */
 
 #import <AVFoundation/AVPlaybackCoordinator.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVPlaybackCoordinationMedium.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVPlaybackCoordinator
+@synthesize coordinationMedium = _coordinationMedium;
 
 - (id) init
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVPlaybackCoordinator (media processing)");
-  return nil;
+  if ((self = [super init]))
+    {
+      _coordinationMedium = [AVPlaybackCoordinationMedium new];
+    }
+  return self;
+}
+
+- (void) coordinateRate: (float)rate time: (CMTime)time
+{
+  [_coordinationMedium coordinateRate: rate time: time];
+}
+
+- (void) dealloc
+{
+  RELEASE(_coordinationMedium);
+  DEALLOC
 }
 
 @end
-
 #endif

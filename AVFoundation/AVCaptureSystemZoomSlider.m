@@ -8,20 +8,36 @@
 */
 
 #import <AVFoundation/AVCaptureSystemZoomSlider.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVCaptureDevice.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureSystemZoomSlider
+@synthesize device = _device;
 
 - (id) init
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCaptureSystemZoomSlider (camera capture)");
-  return nil;
+  return [self initWithDevice: nil];
+}
+
+- (id) initWithDevice: (AVCaptureDevice *)device
+{
+  if ((self = [super initWithLocalizedTitle: @"Zoom"
+                                 symbolName: nil
+                                   minValue: 1
+                                   maxValue: 10]))
+    {
+      ASSIGN(_device, device);
+      [self setValue: 1];
+    }
+  return self;
+}
+
+- (void) dealloc
+{
+  RELEASE(_device);
+  DEALLOC
 }
 
 @end
-
 #endif

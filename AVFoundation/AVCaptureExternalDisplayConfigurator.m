@@ -8,21 +8,44 @@
 */
 
 #import <AVFoundation/AVCaptureExternalDisplayConfigurator.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVCaptureExternalDisplayConfiguration.h>
+#import <AVFoundation/GSAVSampleBuffer.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureExternalDisplayConfigurator
+@synthesize availableConfigurations = _availableConfigurations;
+@synthesize activeConfiguration = _activeConfiguration;
 
-- (id) init
+- (id) initWithConfigurations: (NSArray *)configs
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCaptureExternalDisplayConfigurator"
-    @" (camera capture)");
-  return nil;
+  if ((self = [super init]))
+    ASSIGNCOPY(_availableConfigurations, configs);
+  return self;
+}
+
+- (BOOL) applyConfiguration: (AVCaptureExternalDisplayConfiguration *)configuration
+{
+  if (![_availableConfigurations containsObject: configuration])
+    return NO;
+  ASSIGN(_activeConfiguration, configuration);
+  return YES;
+}
+
+- (NSRect) frameForSample: (GSAVSampleBuffer *)sample
+{
+  return _activeConfiguration
+           ? [_activeConfiguration
+               frameForVideoSize: NSMakeSize([sample width], [sample height])]
+           : NSZeroRect;
+}
+
+- (void) dealloc
+{
+  RELEASE(_availableConfigurations);
+  RELEASE(_activeConfiguration);
+  DEALLOC
 }
 
 @end
-
 #endif

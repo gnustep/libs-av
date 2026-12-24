@@ -10,17 +10,26 @@
 #ifndef _AVExternalStorageDevice_h_GNUSTEP_INCLUDE
 #define _AVExternalStorageDevice_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVExternalStorageDevice : NSObject
+{
+  NSURL *_rootURL;
+}
+@property (nonatomic, readonly) NSURL *rootURL;
 
-/** Unavailable until a external device discovery backend is integrated. */
-- (id) init;
+- (id) initWithRootURL: (NSURL *)url;
+
+- (NSString *) displayName;
+
+- (BOOL) isConnected;
+
+- (long long) freeSize;
+
+- (NSArray *) nextAvailableURLsWithPathExtensions: (NSArray *)extensions
+                                           error: (NSError **)error;
 @end
-
 #endif
-
 #endif

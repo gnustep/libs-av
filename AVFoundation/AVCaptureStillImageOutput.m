@@ -8,20 +8,16 @@
 */
 
 #import <AVFoundation/AVCaptureStillImageOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVCapturePhoto.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureStillImageOutput
 
-- (id) init
+- (NSData *) captureStillImage
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCaptureStillImageOutput (camera capture)");
-  return nil;
+  return [[self photoWithSettings: nil] fileDataRepresentation];
 }
 
 @end
-
 #endif

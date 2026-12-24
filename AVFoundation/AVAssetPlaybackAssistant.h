@@ -10,25 +10,22 @@
 #ifndef _AVAssetPlaybackAssistant_h_GNUSTEP_INCLUDE
 #define _AVAssetPlaybackAssistant_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
-#import <AVFoundation/AVAsset.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVAsset;
 
 @interface AVAssetPlaybackAssistant : NSObject
+{
+  AVAsset *_asset;
+}
+@property (nonatomic, readonly) AVAsset *asset;
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
-
-/**
- * Returns nil because playback assistance for <var>asset</var> is not
- * implemented.
- */
 + (id) assetPlaybackAssistantWithAsset: (AVAsset *)asset;
 
+- (BOOL) isPlayable;
+
+- (NSArray *) playbackConfigurationOptions;
 @end
-
 #endif
-
 #endif

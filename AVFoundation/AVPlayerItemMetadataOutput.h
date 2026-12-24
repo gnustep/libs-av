@@ -10,17 +10,26 @@
 #ifndef _AVPlayerItemMetadataOutput_h_GNUSTEP_INCLUDE
 #define _AVPlayerItemMetadataOutput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVPlayerItemOutput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVPlayerItemOutput.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
+@class AVAsset;
 @interface AVPlayerItemMetadataOutput : AVPlayerItemOutput
+{
+  NSArray *_identifiers;
+  NSArray *_timedMetadataGroups;
+}
+@property (nonatomic, readonly) NSArray *identifiers;
+@property (nonatomic, copy) NSArray *timedMetadataGroups;
 
-/** Unavailable until the required backend is integrated. */
-- (id) init;
+- (id) initWithIdentifiers: (NSArray *)identifiers;
+
+- (NSArray *) metadataAtTime: (CMTime)time;
+
+- (BOOL) loadMetadataFromAsset: (AVAsset *)asset;
 @end
-
 #endif
-
 #endif

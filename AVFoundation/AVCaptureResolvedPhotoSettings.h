@@ -10,17 +10,24 @@
 #ifndef _AVCaptureResolvedPhotoSettings_h_GNUSTEP_INCLUDE
 #define _AVCaptureResolvedPhotoSettings_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVCapturePhotoSettings;
+@class GSAVSampleBuffer;
 
 @interface AVCaptureResolvedPhotoSettings : NSObject
+{
+  int64_t _uniqueID;
+  NSSize _photoDimensions;
+  NSDictionary *_metadata;
+}
+@property (nonatomic, readonly) int64_t uniqueID;
+@property (nonatomic, readonly) NSSize photoDimensions;
+@property (nonatomic, readonly) NSDictionary *metadata;
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (id) initWithSettings: (AVCapturePhotoSettings *)settings
+          sampleBuffer: (GSAVSampleBuffer *)sample;
 @end
-
 #endif
-
 #endif

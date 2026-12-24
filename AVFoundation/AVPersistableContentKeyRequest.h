@@ -10,17 +10,22 @@
 #ifndef _AVPersistableContentKeyRequest_h_GNUSTEP_INCLUDE
 #define _AVPersistableContentKeyRequest_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVContentKeyRequest.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVContentKeyRequest.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@protocol GSAVContentKeyProvider
+
+- (NSData *) persistableKeyForRequest: (AVContentKeyRequest *)request
+                            response: (NSData *)response
+                               error: (NSError **)error;
+@end
 
 @interface AVPersistableContentKeyRequest : AVContentKeyRequest
 
-/** Unavailable until a DRM backend is integrated. */
-- (id) init;
+- (NSData *) persistableContentKeyFromKeyVendorResponse: (NSData *)response
+                                               options: (NSDictionary *)options
+                                                 error: (NSError **)error;
 @end
-
 #endif
-
 #endif

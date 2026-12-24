@@ -10,26 +10,31 @@
 #ifndef _AVPlayerLooper_h_GNUSTEP_INCLUDE
 #define _AVPlayerLooper_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
-#import <AVFoundation/AVQueuePlayer.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVPlayerItem;
+@class AVQueuePlayer;
 
 @interface AVPlayerLooper : NSObject
+{
+  NSMutableArray *_replicas;
+  AVQueuePlayer *_player;
+  AVPlayerItem *_templateItem;
+  NSInteger _loopCount;
+}
+@property (nonatomic, readonly) AVQueuePlayer *player;
+@property (nonatomic, readonly) AVPlayerItem *templateItem;
+@property (nonatomic, readonly) NSInteger loopCount;
 
-/** Unavailable until the required backend is integrated. */
-- (id) init;
-
-/**
- * Returns nil because automatic looping with <var>player</var> and
- * <var>item</var> requires an unavailable playback backend.
- */
 + (id) playerLooperWithPlayer: (AVQueuePlayer *)player
                 templateItem: (AVPlayerItem *)item;
 
+- (id) initWithPlayer: (AVQueuePlayer *)player templateItem: (AVPlayerItem *)item;
+
+- (NSArray *) loopingPlayerItems;
+
+- (void) disableLooping;
 @end
-
 #endif
-
 #endif

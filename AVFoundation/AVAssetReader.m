@@ -10,6 +10,19 @@
 #import "GSAVAssetIOPrivate.h"
 #import <AVFoundation/AVURLAsset.h>
 
+#import "GSAVTrackMixer.h"
+#import "AVAssetReaderAudioMixOutput.h"
+#import "AVAssetReaderVideoCompositionOutput.h"
+
+static NSArray *GSAVTracksForOutput(AVAssetReaderTrackOutput *output)
+{
+  if ([output isKindOfClass: [AVAssetReaderAudioMixOutput class]])
+    return [(AVAssetReaderAudioMixOutput *)output audioTracks];
+  if ([output isKindOfClass: [AVAssetReaderVideoCompositionOutput class]])
+    return [(AVAssetReaderVideoCompositionOutput *)output videoTracks];
+  return nil;
+}
+
 @implementation AVAssetReader
 
 + (id) assetReaderWithAsset: (AVAsset *)asset error: (NSError **)error
@@ -90,6 +103,9 @@
 
 - (BOOL) canAddOutput: (AVAssetReaderOutput *)output
 {
+  for (AVAssetTrack *track in GSAVTracksForOutput((AVAssetReaderTrackOutput *)output))
+    if ([[_asset tracks] indexOfObjectIdenticalTo: track] == NSNotFound)
+      return NO;
   return _status == AVAssetReaderStatusUnknown
     && [output isKindOfClass: [AVAssetReaderTrackOutput class]]
     && [output _reader] == nil
@@ -123,7 +139,11 @@
       enumerator = [_outputs objectEnumerator];
       while (error == nil && (output = [enumerator nextObject]) != nil)
         {
-          GSAVDecoder *decoder = [[GSAVDecoder alloc] initWithURL:
+          NSArray *tracks = GSAVTracksForOutput(output);
+          GSAVDecoder *decoder = tracks
+            ? [[GSAVTrackMixer alloc] initWithOutput: output tracks: tracks
+                URL: [(AVURLAsset *)_asset URL] range: _timeRange error: &error]
+            : [[GSAVDecoder alloc] initWithURL:
             [(AVURLAsset *)_asset URL] streamIndex: [[output track] trackID] - 1
             settings: [output outputSettings] timeRange: _timeRange error: &error];
           [output _setDecoder: decoder];

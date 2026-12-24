@@ -293,6 +293,15 @@ typedef struct
 #endif
 }
 
+- (int64_t) sampleReferenceByteOffset
+{
+#ifdef AVFOUNDATION_HAVE_FFMPEG_MEDIA
+  GSAVSampleStorage *storage = _storage;
+  if (storage && storage->packet) return storage->packet->pos;
+#endif
+  return -1;
+}
+
 - (NSString *) formatName
 {
 #ifdef AVFOUNDATION_HAVE_FFMPEG_MEDIA
@@ -553,7 +562,8 @@ failed:
   if (s == NULL) return nil;
   type = s->stream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO
     ? AVMediaTypeVideo : (s->stream->codecpar->codec_type == AVMEDIA_TYPE_AUDIO
-      ? AVMediaTypeAudio : @"meta");
+      ? AVMediaTypeAudio : (s->stream->codecpar->codec_type == AVMEDIA_TYPE_SUBTITLE
+        ? AVMediaTypeText : AVMediaTypeMetadata));
   for (;;)
     {
       AVFrame *converted = NULL;

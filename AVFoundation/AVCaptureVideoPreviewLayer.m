@@ -8,20 +8,31 @@
 */
 
 #import <AVFoundation/AVCaptureVideoPreviewLayer.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVCaptureSession.h>
+#import <AVFoundation/GSAVSampleBuffer.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureVideoPreviewLayer
+@synthesize session = _session;
 
-- (id) init
++ (id) layerWithSession: (AVCaptureSession *)session
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCaptureVideoPreviewLayer (camera capture)");
-  return nil;
+  AVCaptureVideoPreviewLayer *layer = AUTORELEASE([self new]);
+  [layer setSession: session];
+  return layer;
+}
+
+- (GSAVSampleBuffer *) currentFrame
+{
+  return [_session latestVideoFrame];
+}
+
+- (void) dealloc
+{
+  RELEASE(_session);
+  DEALLOC
 }
 
 @end
-
 #endif

@@ -8,21 +8,20 @@
 */
 
 #import <AVFoundation/AVPlayerItemRenderedLegibleOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVRenderedCaptionImage.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVPlayerItemRenderedLegibleOutput
 
-- (id) init
+- (AVRenderedCaptionImage *) captionAtTime: (CMTime)time
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVPlayerItemRenderedLegibleOutput"
-    @" (video output or playback coordination)");
-  return nil;
+  NSString *text = [[self stringsAtTime: time] componentsJoinedByString: @" "];
+  return [text length] ? AUTORELEASE([[AVRenderedCaptionImage alloc]
+                           initWithText: text
+                              timeRange: CMTimeRangeMake(time, CMTimeMake(1, 30))])
+                       : nil;
 }
 
 @end
-
 #endif

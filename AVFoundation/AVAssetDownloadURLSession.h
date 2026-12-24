@@ -11,12 +11,13 @@
 #define _AVAssetDownloadURLSession_h_GNUSTEP_INCLUDE
 
 #import <Foundation/NSURLSession.h>
-#import <AVFoundation/AVAssetDownloadTask.h>
+#import <AVFoundation/AVAggregateAssetDownloadTask.h>
 #import <AVFoundation/AVAssetDownloadConfiguration.h>
 
 #if GS_HAVE_NSURLSESSION
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_9, GS_API_LATEST)
 
+@class AVMediaSelection;
 @protocol AVAssetDownloadDelegate <NSURLSessionTaskDelegate>
 
 @optional
@@ -28,6 +29,11 @@
 - (void) URLSession: (NSURLSession *)session
  assetDownloadTask: (AVAssetDownloadTask *)task
  didFinishDownloadingToURL: (NSURL *)location;
+
+/** Reports each embedded selection after the shared file is committed. */
+- (void) URLSession: (NSURLSession *)session
+ aggregateAssetDownloadTask: (AVAggregateAssetDownloadTask *)task
+ didCompleteForMediaSelection: (AVMediaSelection *)selection;
 
 @end
 
@@ -80,6 +86,14 @@
  */
 - (AVAssetDownloadTask *) assetDownloadTaskWithConfiguration:
   (AVAssetDownloadConfiguration *)configuration;
+
+/** All selections must belong to the same self-contained local asset.
+ * One copy includes every embedded track. */
+- (AVAggregateAssetDownloadTask *) aggregateAssetDownloadTaskWithURLAsset: (AVURLAsset *)asset
+    mediaSelections: (NSArray *)selections
+         assetTitle: (NSString *)title
+   assetArtworkData: (NSData *)artwork
+            options: (NSDictionary *)options;
 
 @end
 

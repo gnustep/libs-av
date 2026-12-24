@@ -10,17 +10,26 @@
 #ifndef _AVPlaybackCoordinationMedium_h_GNUSTEP_INCLUDE
 #define _AVPlaybackCoordinationMedium_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVPlayer;
 
 @interface AVPlaybackCoordinationMedium : NSObject
+{
+  NSMutableArray *_players;
+}
 
-/** Unavailable until a media processing backend is integrated. */
 - (id) init;
+
+- (void) addPlayer: (AVPlayer *)player;
+
+- (void) removePlayer: (AVPlayer *)player;
+
+- (NSArray *) players;
+
+- (void) coordinateRate: (float)rate time: (CMTime)time;
 @end
-
 #endif
-
 #endif

@@ -10,17 +10,24 @@
 #ifndef _AVCaptureAudioPreviewOutput_h_GNUSTEP_INCLUDE
 #define _AVCaptureAudioPreviewOutput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVCaptureOutput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVCaptureOutput.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVSampleBufferAudioRenderer;
+@class GSAVSampleBuffer;
 
 @interface AVCaptureAudioPreviewOutput : AVCaptureOutput
+{
+  float _volume;
+  AVSampleBufferAudioRenderer *_renderer;
+}
+@property (nonatomic, assign) float volume;
+@property (nonatomic, readonly) AVSampleBufferAudioRenderer *renderer;
 
-/** Unavailable until a camera capture backend is integrated. */
 - (id) init;
+
+- (BOOL) appendSampleBuffer: (GSAVSampleBuffer *)sample;
 @end
-
 #endif
-
 #endif

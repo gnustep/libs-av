@@ -15,6 +15,7 @@
   NSUInteger _completed;
   NSUInteger _downloaded;
   NSUInteger _cancelled;
+  NSUInteger _selections;
   BOOL _invalidated;
 }
 
@@ -44,6 +45,16 @@
   assert([[NSFileManager defaultManager] fileExistsAtPath: [location path]]);
   [_condition lock];
   ++_downloaded;
+  [_condition unlock];
+}
+
+- (void) URLSession: (NSURLSession *)session
+ aggregateAssetDownloadTask: (AVAggregateAssetDownloadTask *)task
+ didCompleteForMediaSelection: (AVMediaSelection *)selection
+{
+  assert([selection asset] == [task URLAsset]);
+  [_condition lock];
+  ++_selections;
   [_condition unlock];
 }
 
@@ -77,9 +88,10 @@
   while (!_invalidated && [deadline timeIntervalSinceNow] > 0)
     [_condition waitUntilDate: deadline];
   assert(_invalidated);
-  assert(_completed == 2);
-  assert(_downloaded == 1);
+  assert(_completed == 3);
+  assert(_downloaded == 2);
   assert(_cancelled == 1);
+  assert(_selections == 2);
   [_condition unlock];
 }
 
@@ -121,7 +133,18 @@ main(void)
     [NSURL fileURLWithPath: destination] options: nil];
   cancelled = [session assetDownloadTaskWithURLAsset: asset destinationURL:
     [NSURL fileURLWithPath: cancelledDestination] options: nil];
-  assert([[session allTasks] count] == 2);
+  AVMediaSelection *selection = [[AVMediaSelection alloc] initWithAsset: asset];
+  AVMediaSelection *other = AUTORELEASE([[AVMediaSelection alloc]
+    initWithAsset: asset]);
+  NSArray *selections = [NSArray arrayWithObjects: selection, other, nil];
+  AVAggregateAssetDownloadTask *aggregate = [session
+    aggregateAssetDownloadTaskWithURLAsset: asset mediaSelections: selections
+    assetTitle: @"local" assetArtworkData: nil options: nil];
+  assert([[aggregate mediaSelections] isEqual: selections]);
+  assert([aggregate state] == NSURLSessionTaskStateSuspended);
+  assert([[session allTasks] count] == 3);
+  RELEASE(selection);
+  [aggregate resume];
   [cancelled cancel];
   [task resume];
   [session finishTasksAndInvalidate];
@@ -131,6 +154,9 @@ main(void)
     [NSURL fileURLWithPath: destination] options: nil] == nil);
   assert([[NSData dataWithContentsOfFile: destination] isEqual: data]);
   assert(![manager fileExistsAtPath: cancelledDestination]);
+  NSString *copy = [[aggregate destinationURL] path];
+  assert([[NSData dataWithContentsOfFile: copy] isEqual: data]);
+  assert([manager removeItemAtPath: copy error: NULL]);
   assert([manager removeItemAtPath: directory error: NULL]);
   RELEASE(observer);
   RELEASE(asset);

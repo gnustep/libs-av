@@ -8,20 +8,34 @@
 */
 
 #import <AVFoundation/AVCaptureAudioFileOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/GSAVSampleBuffer.h>
+#import <AVFoundation/AVMediaFormat.h>
+#import <AVFoundation/GSAVMediaSettings.h>
+#import <AVFoundation/AVAudioTypes.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureAudioFileOutput
 
-- (id) init
+- (NSString *) mediaType
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCaptureAudioFileOutput (camera capture)");
-  return nil;
+  return AVMediaTypeAudio;
+}
+
+- (NSString *) fileType
+{
+  return AVFileTypeWAVE;
+}
+
+- (NSDictionary *) settingsForSample: (GSAVSampleBuffer *)sample
+{
+  return [NSDictionary
+    dictionaryWithObjectsAndKeys: @"pcm_f32le", GSAVAudioCodecKey,
+                                 [NSNumber numberWithInt: [sample sampleRate]],
+                                 AVSampleRateKey,
+                                 [NSNumber numberWithInt: [sample channelCount]],
+                                 AVNumberOfChannelsKey, nil];
 }
 
 @end
-
 #endif

@@ -4,39 +4,28 @@ The audit found 159 empty class implementations, including two classes in
 shared files: AVAudioNode in AVAudioEngine.m and AVAudioUnitEffect in
 AVAudioUnit.m. All other source files are named after their classes.
 
-The agreed scope is functional portable behavior, with explicit unsupported
-results where a backend is unavailable. This is a compatibility baseline,
-not full Apple API coverage. No hardware, DRM, rendering, or network HLS
-capability is claimed by providing a class or its configuration accessors.
-
-- **P**: portable behavior, inherited behavior, configuration, or result model.
-  See the per-class details below for limits.
-- **U**: backend unavailable. Direct construction raises
-  NSInternalInconsistencyException with a descriptive backend error. Exposed
-  error-taking factories instead return nil and an AVFoundationErrorDomain
-  error, code AVErrorOperationNotSupportedForAsset. Capability lists are
-  empty and nullable factories return nil.
-
-There are 77 P entries and 82 U entries. A nonempty implementation does not
-by itself establish complete API support. Existing nonempty classes can
-still contain stubs; this inventory covers the initially empty classes.
+All 159 entries have portable implementations. **P** includes local
+processing, provider interfaces, configuration objects and result models.
+It does not establish full Apple API coverage or availability of optional
+libraries and hardware. The 82 classes that previously rejected construction
+are listed in `Tests/portable-backends.txt`.
 
 ## Inventory
 
 | Class | Status |
 | --- | --- |
-| AVAggregateAssetDownloadTask | U |
+| AVAggregateAssetDownloadTask | P |
 | AVAssetDownloadURLSession | P |
 | AVAssetExportSession | P |
 | AVAssetImageGenerator | P |
-| AVAssetPlaybackAssistant | U |
+| AVAssetPlaybackAssistant | P |
 | AVAssetReader | P |
-| AVAssetReaderAudioMixOutput | U |
+| AVAssetReaderAudioMixOutput | P |
 | AVAssetReaderOutput | P |
-| AVAssetReaderOutputMetadataAdaptor | U |
-| AVAssetReaderSampleReferenceOutput | U |
+| AVAssetReaderOutputMetadataAdaptor | P |
+| AVAssetReaderSampleReferenceOutput | P |
 | AVAssetReaderTrackOutput | P |
-| AVAssetReaderVideoCompositionOutput | U |
+| AVAssetReaderVideoCompositionOutput | P |
 | AVAssetTrackGroup | P |
 | AVAssetTrackSegment | P |
 | AVAssetWriter | P |
@@ -44,81 +33,81 @@ still contain stubs; this inventory covers the initially empty classes.
 | AVAssetWriterInputGroup | P |
 | AVAssetWriterInputMetadataAdaptor | P |
 | AVAssetWriterInputPassDescription | P |
-| AVAssetWriterInputPixelBufferAdaptor | U |
-| AVAssetWriterInputTaggedPixelBufferGroupAdaptor | U |
-| AVAsynchronousCIImageFilteringRequest | U |
-| AVAudioApplication | U |
+| AVAssetWriterInputPixelBufferAdaptor | P |
+| AVAssetWriterInputTaggedPixelBufferGroupAdaptor | P |
+| AVAsynchronousCIImageFilteringRequest | P |
+| AVAudioApplication | P |
 | AVAudioMix | P |
 | AVAudioMixInputParameters | P |
 | AVAudioNode | P |
-| AVAudioRecorder | U |
-| AVAudioRoutingArbiter | U |
-| AVAudioSession | U |
+| AVAudioRecorder | P |
+| AVAudioRoutingArbiter | P |
+| AVAudioSession | P |
 | AVAudioUnitEffect | P |
-| AVCameraCalibrationData | U |
+| AVCameraCalibrationData | P |
 | AVCaptureAudioDataOutput | P |
-| AVCaptureAudioFileOutput | U |
-| AVCaptureAudioPreviewOutput | U |
+| AVCaptureAudioFileOutput | P |
+| AVCaptureAudioPreviewOutput | P |
 | AVCaptureAutoExposureBracketedStillImageSettings | P |
 | AVCaptureBracketedStillImageSettings | P |
-| AVCaptureConnection | U |
+| AVCaptureConnection | P |
 | AVCaptureControl | P |
-| AVCaptureDataOutputSynchronizer | U |
-| AVCaptureDeferredPhotoProxy | U |
-| AVCaptureDepthDataOutput | U |
+| AVCaptureDataOutputSynchronizer | P |
+| AVCaptureDeferredPhotoProxy | P |
+| AVCaptureDepthDataOutput | P |
 | AVCaptureDevice | P |
 | AVCaptureDeviceDiscoverySession | P |
-| AVCaptureDeviceFormat | U |
+| AVCaptureDeviceFormat | P |
 | AVCaptureDeviceInput | P |
-| AVCaptureExternalDisplayConfiguration | U |
-| AVCaptureExternalDisplayConfigurator | U |
-| AVCaptureFileOutput | U |
-| AVCaptureIndexPicker | U |
+| AVCaptureExternalDisplayConfiguration | P |
+| AVCaptureExternalDisplayConfigurator | P |
+| AVCaptureFileOutput | P |
+| AVCaptureIndexPicker | P |
 | AVCaptureInput | P |
-| AVCaptureInputPort | U |
+| AVCaptureInputPort | P |
 | AVCaptureManualExposureBracketedStillImageSettings | P |
 | AVCaptureMetadataOutput | P |
-| AVCaptureMovieFileOutput | U |
+| AVCaptureMovieFileOutput | P |
 | AVCaptureMultiCamSession | P |
 | AVCaptureOutput | P |
-| AVCapturePhoto | U |
-| AVCapturePhotoOutput | U |
-| AVCapturePhotoOutputReadinessCoordinator | U |
+| AVCapturePhoto | P |
+| AVCapturePhotoOutput | P |
+| AVCapturePhotoOutputReadinessCoordinator | P |
 | AVCapturePhotoSettings | P |
-| AVCaptureResolvedPhotoSettings | U |
-| AVCaptureScreenInput | U |
+| AVCaptureResolvedPhotoSettings | P |
+| AVCaptureScreenInput | P |
 | AVCaptureSession | P |
-| AVCaptureSlider | U |
-| AVCaptureSpatialAudioMetadataSampleGenerator | U |
-| AVCaptureStillImageOutput | U |
+| AVCaptureSlider | P |
+| AVCaptureSpatialAudioMetadataSampleGenerator | P |
+| AVCaptureStillImageOutput | P |
 | AVCaptureSynchronizedData | P |
-| AVCaptureSynchronizedDepthData | U |
+| AVCaptureSynchronizedDepthData | P |
 | AVCaptureSynchronizedMetadataObjectData | P |
-| AVCaptureSynchronizedSampleBufferData | U |
-| AVCaptureSystemExposureBiasSlider | U |
-| AVCaptureSystemZoomSlider | U |
-| AVCaptureTimecodeGenerator | U |
+| AVCaptureSynchronizedSampleBufferData | P |
+| AVCaptureSystemExposureBiasSlider | P |
+| AVCaptureSystemZoomSlider | P |
+| AVCaptureTimecodeGenerator | P |
 | AVCaptureVideoDataOutput | P |
-| AVCaptureVideoPreviewLayer | U |
+| AVCaptureVideoPreviewLayer | P |
 | AVComposition | P |
 | AVCompositionTrack | P |
 | AVCompositionTrackSegment | P |
-| AVContentKeyReportGroup | U |
-| AVContentKeyRequest | U |
-| AVContentKeyResponse | U |
-| AVContentKeySession | U |
+| AVContentKeyReportGroup | P |
+| AVContentKeyRequest | P |
+| AVContentKeyResponse | P |
+| AVContentKeySession | P |
 | AVContentKeySpecifier | P |
-| AVContinuityDevice | U |
-| AVDelegatingPlaybackCoordinator | U |
-| AVDepthData | U |
-| AVExternalStorageDevice | U |
-| AVExternalStorageDeviceDiscoverySession | U |
-| AVExternalSyncDevice | U |
+| AVContinuityDevice | P |
+| AVDelegatingPlaybackCoordinator | P |
+| AVDepthData | P |
+| AVExternalStorageDevice | P |
+| AVExternalStorageDeviceDiscoverySession | P |
+| AVExternalSyncDevice | P |
 | AVFragmentedAsset | P |
-| AVFragmentedAssetMinder | U |
+| AVFragmentedAssetMinder | P |
 | AVFragmentedAssetTrack | P |
 | AVFragmentedMovie | P |
-| AVFragmentedMovieMinder | U |
+| AVFragmentedMovieMinder | P |
 | AVFragmentedMovieTrack | P |
 | AVMediaDataStorage | P |
 | AVMediaSelection | P |
@@ -145,45 +134,125 @@ still contain stubs; this inventory covers the initially empty classes.
 | AVMutableTimedMetadataGroup | P |
 | AVMutableVideoComposition | P |
 | AVMutableVideoCompositionInstruction | P |
-| AVMutableVideoCompositionLayerInstruction | U |
-| AVOutputSettingsAssistant | U |
-| AVPersistableContentKeyRequest | U |
-| AVPlaybackCoordinationMedium | U |
-| AVPlaybackCoordinator | U |
-| AVPlayerItemLegibleOutput | U |
-| AVPlayerItemMetadataCollector | U |
-| AVPlayerItemMetadataOutput | U |
+| AVMutableVideoCompositionLayerInstruction | P |
+| AVOutputSettingsAssistant | P |
+| AVPersistableContentKeyRequest | P |
+| AVPlaybackCoordinationMedium | P |
+| AVPlaybackCoordinator | P |
+| AVPlayerItemLegibleOutput | P |
+| AVPlayerItemMetadataCollector | P |
+| AVPlayerItemMetadataOutput | P |
 | AVPlayerItemOutput | P |
-| AVPlayerItemRenderedLegibleOutput | U |
-| AVPlayerItemSampleBufferOutput | U |
+| AVPlayerItemRenderedLegibleOutput | P |
+| AVPlayerItemSampleBufferOutput | P |
 | AVPlayerItemTrack | P |
 | AVPlayerItemVideoOutput | P |
-| AVPlayerLayer | U |
-| AVPlayerLooper | U |
-| AVPlayerPlaybackCoordinator | U |
-| AVPlayerVideoOutput | U |
-| AVPortraitEffectsMatte | U |
+| AVPlayerLayer | P |
+| AVPlayerLooper | P |
+| AVPlayerPlaybackCoordinator | P |
+| AVPlayerVideoOutput | P |
+| AVPortraitEffectsMatte | P |
 | AVQueuePlayer | P |
-| AVRenderedCaptionImage | U |
-| AVSampleBufferAudioRenderer | U |
-| AVSampleBufferDisplayLayer | U |
-| AVSampleBufferGenerator | U |
-| AVSampleBufferGeneratorBatch | U |
-| AVSampleBufferRenderSynchronizer | U |
-| AVSampleBufferRequest | U |
-| AVSampleBufferVideoRenderer | U |
-| AVSemanticSegmentationMatte | U |
-| AVSpeechSynthesisProviderAudioUnit | U |
+| AVRenderedCaptionImage | P |
+| AVSampleBufferAudioRenderer | P |
+| AVSampleBufferDisplayLayer | P |
+| AVSampleBufferGenerator | P |
+| AVSampleBufferGeneratorBatch | P |
+| AVSampleBufferRenderSynchronizer | P |
+| AVSampleBufferRequest | P |
+| AVSampleBufferVideoRenderer | P |
+| AVSemanticSegmentationMatte | P |
+| AVSpeechSynthesisProviderAudioUnit | P |
 | AVSpeechSynthesisVoice | P |
 | AVSpeechSynthesizer | P |
 | AVSpeechUtterance | P |
-| AVSynchronizedLayer | U |
+| AVSynchronizedLayer | P |
 | AVTimedMetadataGroup | P |
 | AVVideoComposition | P |
-| AVVideoCompositionCoreAnimationTool | U |
+| AVVideoCompositionCoreAnimationTool | P |
 | AVVideoCompositionInstruction | P |
-| AVVideoCompositionLayerInstruction | U |
-| AVVideoOutputSpecification | U |
+| AVVideoCompositionLayerInstruction | P |
+| AVVideoOutputSpecification | P |
+
+## Backend coverage
+
+### Asset processing and downloads
+
+- `AVAggregateAssetDownloadTask` copies a self-contained local asset once,
+  preserving every embedded track. Its session validates selection ownership
+  and reports each selection after committing the file. It shares the local
+  task's progress, suspension, cancellation and error handling.
+- `AVAssetPlaybackAssistant` reports playability and track media types.
+  `AVOutputSettingsAssistant` provides MPEG-4 presets for H.264 and AAC.
+  Presets describe settings. Encoder availability is checked by the writer.
+- Reader outputs accept tracks from one asset. The audio mixer decodes float
+  PCM, resamples multiple tracks to a common format (48 kHz stereo by default)
+  and applies volume ramps. Video composition uses RGB24, render size,
+  source timestamps, layer order and opacity ramps. Supply a common render
+  size for tracks with different dimensions. The animation tool blends
+  equal-size RGB frames. The filtering request accepts a caller's result
+  or error. These paths do not execute Core Animation or Core Image.
+- Sample references expose the source URL, compressed packets and demuxer
+  offsets when available. The metadata adaptor reads ID3v2.4 events.
+  Pixel adaptors accept GNUstep video samples. Tagged groups support one
+  image per input and reject multiview groups.
+- Fragment minders periodically reopen local files and refresh the original
+  asset or movie. They do not edit fragments. Run the owning thread's run
+  loop for automatic refresh or use `refresh` explicitly.
+
+### Playback and rendering
+
+- The looper maintains two replicas in an advancing queue. Keep it alive
+  while looping. Playback coordinators distribute local rate and seek
+  commands to participating players. Synchronized layers expose item time.
+- Player layers and video outputs expose the latest decoded RGB sample.
+  They do not create a native window or Core Animation layer. Item outputs
+  read the first embedded plain-text, SubRip, WebVTT or MOV text track and
+  timed ID3 track synchronously when attached. Metadata collectors filter
+  common metadata by key. Cairo can rasterize a single line of caption text.
+- Sample requests and batches use synchronous local FFmpeg decoding.
+  Sample display and video renderers support immediate presentation or
+  timestamp-based frame selection on the synchronizer's run loop. SDL2
+  renders queued float PCM at its source rate. Synchronization supports
+  audio pause and resume without audio time stretching or drift correction.
+- The speech provider wraps the existing eSpeak NG voice and PCM APIs.
+  It does not register an Audio Unit plug-in.
+
+### Capture, audio and devices
+
+- Use one SDL2 audio input or X11 screen input per capture session.
+  An audio device input produces 48 kHz mono float PCM. The screen input
+  uses the X screen index and produces RGB24. The session owner must run
+  its run loop, stop capture before changing topology and release the
+  session on the same thread. File outputs use FFmpeg for audio WAV or
+  video-only MPEG-4. Audio preview uses SDL2. Photo, proxy, readiness,
+  still-image and preview APIs use the latest supplied frame. Photo bytes
+  are binary PPM. Photo delegate calls are synchronous.
+- `AVAudioRecorder` writes float PCM WAV using SDL2's default capture device.
+  `prepareToRecord` creates or replaces the destination. Stop finalizes
+  the header. Audio session, application mute and routing arbitration are
+  local to the process. They do not change operating-system privacy settings.
+- Calibration, depth and matte classes process caller-supplied data.
+  Depth uses native float samples and matte values use unsigned bytes.
+  Synchronized outputs group matching timestamps. Timecode uses integer
+  frame rates without drop-frame accounting. Spatial metadata records
+  supplied channel positions. Sliders and pickers manage control values.
+  Display configuration computes aspect-fit geometry for supplied modes.
+  No physical camera controls, depth estimation, segmentation, spatial audio
+  encoding or operating-system display mode changes are performed.
+- Storage discovery inspects directories under common mount roots or
+  caller-supplied roots. It does not verify that a volume is removable.
+  External sync maps host seconds to a supplied reference time.
+  Continuity devices group caller-supplied devices without network pairing
+  or Apple Continuity discovery.
+
+### Content keys
+
+Content key sessions dispatch requests to an application delegate and track
+responses, errors, cancellation and expiration. Response bytes are opaque.
+Persistent conversion requires an object implementing `GSAVContentKeyProvider`
+under the `GSAVContentKeyProvider` options key. There is no built-in FairPlay
+license service, key validation, decryption or protected playback.
 
 ## Portable behavior and limitations
 
@@ -217,7 +286,7 @@ still contain stubs; this inventory covers the initially empty classes.
   Stateful EQ, delay and reverb, parameter trees, state restoration and
   bypass. Built-in units only. The MIDI instrument is a sine synthesizer.
 - AVCaptureAudioDataOutput
-  Output settings; capture unavailable.
+  Latest native audio sample from a connected session.
 - AVCaptureAutoExposureBracketedStillImageSettings
   Portable data model.
 - AVCaptureBracketedStillImageSettings
@@ -225,11 +294,11 @@ still contain stubs; this inventory covers the initially empty classes.
 - AVCaptureControl
   Control base model.
 - AVCaptureDevice
-  No devices advertised without a capture backend.
+  SDL audio device enumeration.
 - AVCaptureDeviceDiscoverySession
-  Discovery returns no devices without a capture backend.
+  SDL audio discovery with no position or device-type filter.
 - AVCaptureDeviceInput
-  Device-input factory returns an unsupported NSError.
+  Audio input factory validates devices before capture.
 - AVCaptureInput
   Capture input topology; no device ports.
 - AVCaptureManualExposureBracketedStillImageSettings
@@ -239,17 +308,17 @@ still contain stubs; this inventory covers the initially empty classes.
 - AVCaptureMultiCamSession
   Capture configuration; multi-camera support unavailable.
 - AVCaptureOutput
-  Output connection topology; no capture backend.
+  Connections to active screen or audio ports.
 - AVCapturePhotoSettings
   Photo request settings; no camera capture.
 - AVCaptureSession
-  Input/output configuration; starting capture reports unsupported.
+  Run-loop delivery of screen frames or SDL audio.
 - AVCaptureSynchronizedData
   Portable state and accessors.
 - AVCaptureSynchronizedMetadataObjectData
   Portable state and accessors.
 - AVCaptureVideoDataOutput
-  Output settings; capture unavailable.
+  Latest native RGB sample from a connected session.
 - AVComposition
   Composition asset container.
 - AVCompositionTrack
@@ -259,9 +328,9 @@ still contain stubs; this inventory covers the initially empty classes.
 - AVContentKeySpecifier
   Portable state and accessors.
 - AVFragmentedAsset
-  Inherits asset inspection; fragment updates unavailable.
+  File-backed inspection. Refreshing the asset replaces its track list.
 - AVFragmentedAssetTrack
-  Inherits asset inspection; fragment updates unavailable.
+  File-backed inspection. Refreshing the asset replaces its track list.
 - AVFragmentedMovie
   Inherited movie/track model; fragment mutation unavailable.
 - AVFragmentedMovieTrack
@@ -314,9 +383,9 @@ still contain stubs; this inventory covers the initially empty classes.
 - AVMutableTimedMetadataGroup
   Portable data model.
 - AVMutableVideoComposition
-  Editable video composition description; rendering unavailable.
+  Editable description used by the RGB compositor.
 - AVMutableVideoCompositionInstruction
-  Editable instruction time range and layers; rendering unavailable.
+  Editable time range and layers used by the RGB compositor.
 - AVPlayerItemOutput
   Rendering suppression; unattached clock returns invalid time.
 - AVPlayerItemTrack
@@ -333,9 +402,9 @@ still contain stubs; this inventory covers the initially empty classes.
 - AVTimedMetadataGroup
   Portable data model.
 - AVVideoComposition
-  Video composition description; rendering unavailable.
+  Render size and instructions for the RGB compositor.
 - AVVideoCompositionInstruction
-  Video instruction description; rendering unavailable.
+  Timed layer selection for the RGB compositor.
 
 ## Download tasks
 
@@ -357,5 +426,8 @@ Download task/session support requires GNUstep Base built with NSURLSession.
 
 Run `sh Tests/run-all.sh` to build the local framework, audit for empty
 implementations, and test cache inspection, download configuration, download
-tasks, session callbacks, portable collections, and unavailable backends.
+tasks, session callbacks, portable collections and backend construction.
+With FFmpeg and SDL2 the suite exercises local media, dummy audio capture
+and playback. Xvfb enables screen tests and Cairo enables caption checks.
+Run `sh Tests/run-codec-backend.sh` separately for codec and ID3 round trips.
 Tests link the framework in this checkout, not an installed copy.

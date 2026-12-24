@@ -10,24 +10,18 @@
 #ifndef _AVContentKeyResponse_h_GNUSTEP_INCLUDE
 #define _AVContentKeyResponse_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+/** Opaque response for delivery to a provider. No DRM validation. */
 
 @interface AVContentKeyResponse : NSObject
+{
+  NSData *_data;
+}
+@property (nonatomic, readonly) NSData *data;
 
-/** Unavailable until a DRM backend is integrated. */
-- (id) init;
-
-/**
- * Returns nil because processing FairPlay response <var>data</var> requires
- * an unavailable DRM backend.
- */
 + (id) contentKeyResponseWithFairPlayStreamingKeyResponseData: (NSData *)data;
-
 @end
-
 #endif
-
 #endif

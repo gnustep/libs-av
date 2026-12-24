@@ -10,17 +10,14 @@
 #ifndef _AVAggregateAssetDownloadTask_h_GNUSTEP_INCLUDE
 #define _AVAggregateAssetDownloadTask_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVAssetDownloadTask.h>
 
-#if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+#if GS_HAVE_NSURLSESSION && OS_API_VERSION(MAC_OS_X_VERSION_10_9, GS_API_LATEST)
 
-@interface AVAggregateAssetDownloadTask : NSObject
+@interface AVAggregateAssetDownloadTask : AVAssetDownloadTask
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
+- (NSArray *) mediaSelections;
 @end
-
 #endif
-
 #endif

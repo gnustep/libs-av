@@ -10,17 +10,26 @@
 #ifndef _AVCaptureScreenInput_h_GNUSTEP_INCLUDE
 #define _AVCaptureScreenInput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVCaptureInput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVCaptureInput.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class GSAVSampleBuffer;
 
 @interface AVCaptureScreenInput : AVCaptureInput
+{
+  unsigned _displayID;
+  CMTime _minFrameDuration;
+}
+@property (nonatomic, readonly) unsigned displayID;
+@property (nonatomic, assign) CMTime minFrameDuration;
 
-/** Unavailable until a camera capture backend is integrated. */
 - (id) init;
+
+- (id) initWithDisplayID: (unsigned)displayID;
+
+- (GSAVSampleBuffer *) copySampleBufferAtTime: (CMTime)time;
 @end
-
 #endif
-
 #endif

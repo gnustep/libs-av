@@ -10,30 +10,30 @@
 #ifndef _AVOutputSettingsAssistant_h_GNUSTEP_INCLUDE
 #define _AVOutputSettingsAssistant_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+extern NSString *const AVOutputSettingsPreset640x480;
+extern NSString *const AVOutputSettingsPreset960x540;
+extern NSString *const AVOutputSettingsPreset1280x720;
+extern NSString *const AVOutputSettingsPreset1920x1080;
+extern NSString *const AVOutputSettingsPreset3840x2160;
 
 @interface AVOutputSettingsAssistant : NSObject
+{
+  NSString *_preset;
+}
+@property (nonatomic, readonly) NSString *preset;
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
-
-/**
- * Returns an empty array because output settings discovery is not
- * implemented.
- */
 + (NSArray *) availableOutputSettingsPresets;
 
-/**
- * Returns nil because output settings assistance for <var>preset</var> is
- * not implemented.
- */
 + (id) outputSettingsAssistantWithPreset: (NSString *)preset;
 
+- (NSString *) outputFileType;
+
+- (NSDictionary *) videoSettings;
+
+- (NSDictionary *) audioSettings;
 @end
-
 #endif
-
 #endif

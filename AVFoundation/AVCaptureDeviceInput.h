@@ -15,20 +15,19 @@
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
+@class AVCaptureDevice;
 @interface AVCaptureDeviceInput : AVCaptureInput
+{
+  AVCaptureDevice *_device;
+  unsigned int _captureID;
+  int64_t _frames;
+}
 
-/**
- * Returns nil and supplies an unsupported-backend error through
- * <var>error</var> when non-NULL; device capture is not implemented.
- */
 + (id) deviceInputWithDevice: (id)device error: (NSError **)error;
 
-/**
- * Returns nil and supplies an unsupported-backend error through
- * <var>error</var> when non-NULL; device capture is not implemented.
- */
 - (id) initWithDevice: (id)device error: (NSError **)error;
 
+- (AVCaptureDevice *) device;
 @end
 
 #endif

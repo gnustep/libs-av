@@ -10,17 +10,29 @@
 #ifndef _AVSampleBufferVideoRenderer_h_GNUSTEP_INCLUDE
 #define _AVSampleBufferVideoRenderer_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class GSAVSampleBuffer;
 
 @interface AVSampleBufferVideoRenderer : NSObject
+{
+  NSMutableArray *_queue;
+  BOOL _synchronized;
+  GSAVSampleBuffer *_currentSampleBuffer;
+}
+@property (nonatomic, readonly) GSAVSampleBuffer *currentSampleBuffer;
 
-/** Unavailable until a sample-buffer processing backend is integrated. */
 - (id) init;
+
+- (BOOL) enqueueSampleBuffer: (GSAVSampleBuffer *)sample;
+
+- (BOOL) isReadyForMoreMediaData;
+
+- (void) displayAtTime: (CMTime)time;
+
+- (void) flush;
 @end
-
 #endif
-
 #endif

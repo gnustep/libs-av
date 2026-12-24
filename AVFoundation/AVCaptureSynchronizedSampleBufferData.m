@@ -8,21 +8,33 @@
 */
 
 #import <AVFoundation/AVCaptureSynchronizedSampleBufferData.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/GSAVSampleBuffer.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureSynchronizedSampleBufferData
+@synthesize sampleBuffer = _sampleBuffer;
 
-- (id) init
+- (id) initWithSampleBuffer: (GSAVSampleBuffer *)data timestamp: (CMTime)timestamp
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCaptureSynchronizedSampleBufferData"
-    @" (camera capture)");
-  return nil;
+  if ((self = [super init]))
+    {
+      ASSIGN(_sampleBuffer, data);
+      _timestamp = timestamp;
+    }
+  return self;
+}
+
+- (BOOL) sampleBufferWasDropped
+{
+  return _sampleBuffer == nil;
+}
+
+- (void) dealloc
+{
+  RELEASE(_sampleBuffer);
+  DEALLOC
 }
 
 @end
-
 #endif

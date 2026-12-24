@@ -8,21 +8,31 @@
 */
 
 #import <AVFoundation/AVAssetWriterInputTaggedPixelBufferGroupAdaptor.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVAssetWriterInput.h>
+#import <AVFoundation/GSAVSampleBuffer.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVAssetWriterInputTaggedPixelBufferGroupAdaptor
 
-- (id) init
++ (id) assetWriterInputTaggedPixelBufferGroupAdaptorWithAssetWriterInput:
+        (AVAssetWriterInput *)input
+                                            sourcePixelBufferAttributes:
+                                              (NSDictionary *)attributes
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVAssetWriterInputTaggedPixelBufferGroupAdaptor"
-    @" (media processing)");
-  return nil;
+  return AUTORELEASE([[self alloc] initWithAssetWriterInput: input
+                                sourcePixelBufferAttributes: attributes]);
+}
+
+- (BOOL) appendTaggedPixelBufferGroup: (NSDictionary *)group
+                withPresentationTime: (CMTime)time
+{
+  if ([group count] != 1)
+    return NO;
+  id sample = [[group allValues] firstObject];
+  return [sample isKindOfClass: [GSAVSampleBuffer class]] &&
+         [self appendPixelBuffer: sample withPresentationTime: time];
 }
 
 @end
-
 #endif

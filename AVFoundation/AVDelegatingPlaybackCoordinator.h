@@ -10,17 +10,27 @@
 #ifndef _AVDelegatingPlaybackCoordinator_h_GNUSTEP_INCLUDE
 #define _AVDelegatingPlaybackCoordinator_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVPlaybackCoordinator.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVPlaybackCoordinator.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@protocol GSAVPlaybackCoordinationDelegate
 
-@interface AVDelegatingPlaybackCoordinator : AVPlaybackCoordinator
-
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
+- (void) playbackCoordinator: (AVPlaybackCoordinator *)coordinator
+          didCoordinateRate: (float)rate
+                       time: (CMTime)time;
 @end
 
-#endif
+@interface AVDelegatingPlaybackCoordinator : AVPlaybackCoordinator
+{
+  id _delegate;
+}
+@property (nonatomic, assign) id delegate;
 
+- (id) initWithDelegate: (id)delegate;
+
+- (void) coordinateRate: (float)rate time: (CMTime)time;
+@end
+#endif
 #endif

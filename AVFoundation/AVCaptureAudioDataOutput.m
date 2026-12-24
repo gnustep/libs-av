@@ -9,6 +9,8 @@
 
 #import <AVFoundation/AVCaptureAudioDataOutput.h>
 #import <Foundation/Foundation.h>
+#import "GSAVSampleBuffer.h"
+#import "AVMediaFormat.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
@@ -24,8 +26,21 @@
   ASSIGNCOPY(_audioSettings, value);
 }
 
+- (GSAVSampleBuffer *) latestSampleBuffer
+{
+  return _latestSampleBuffer;
+}
+
+- (BOOL) appendSampleBuffer: (GSAVSampleBuffer *)sample
+{
+  if (![[sample mediaType] isEqual: AVMediaTypeAudio]) return NO;
+  ASSIGN(_latestSampleBuffer, sample);
+  return YES;
+}
+
 - (void) dealloc
 {
+  RELEASE(_latestSampleBuffer);
   RELEASE(_audioSettings);
   DEALLOC
 }

@@ -189,7 +189,8 @@ testQueueAndCapture(void)
   @catch (NSException *exception)
     { raised = [[exception name] isEqual: NSInternalInconsistencyException]; }
   assert(raised && ![session isRunning]);
-  assert([[AVCaptureDevice devices] count] == 0);
+  for (AVCaptureDevice *device in [AVCaptureDevice devices])
+    assert([device hasMediaType: AVMediaTypeAudio]);
   error = nil;
   assert([AVCaptureDeviceInput deviceInputWithDevice: nil error: &error]
     == nil);
@@ -201,7 +202,65 @@ testQueueAndCapture(void)
 }
 
 static void
-testUnavailableClasses(NSString *path)
+testBackendModels(void)
+{
+  AVOutputSettingsAssistant *preset = [AVOutputSettingsAssistant
+    outputSettingsAssistantWithPreset: AVOutputSettingsPreset1280x720];
+  assert([[[preset videoSettings] objectForKey: AVVideoWidthKey] intValue] == 1280);
+  assert([AVOutputSettingsAssistant outputSettingsAssistantWithPreset: @"bad"] == nil);
+
+  AVCaptureSlider *slider = [[AVCaptureSlider alloc] initWithLocalizedTitle: @"Gain"
+    symbolName: nil minValue: 0 maxValue: 10 step: 2];
+  [slider setValue: 3.2];
+  assert([slider value] == 4);
+  [slider setValue: 100];
+  assert([slider value] == 10);
+  RELEASE(slider);
+
+  float pixels[] = { 2, 3 };
+  AVDepthData *depth = [[AVDepthData alloc] initWithData:
+    [NSData dataWithBytes: pixels length: sizeof(pixels)] width: 2 height: 1];
+  assert([depth valueAtX: 1 y: 0] == 3 && isnan([depth valueAtX: 2 y: 0]));
+  AVCaptureDepthDataOutput *a = [AVCaptureDepthDataOutput new];
+  AVCapturePhotoOutput *b = [AVCapturePhotoOutput new];
+  NSArray *outputs = [NSArray arrayWithObjects: a, b, nil];
+  AVCaptureDataOutputSynchronizer *sync = [[AVCaptureDataOutputSynchronizer alloc]
+    initWithDataOutputs: outputs];
+  AVCaptureSynchronizedDepthData *first = [[AVCaptureSynchronizedDepthData alloc]
+    initWithDepthData: depth timestamp: kCMTimeZero];
+  AVCaptureSynchronizedSampleBufferData *second =
+    [[AVCaptureSynchronizedSampleBufferData alloc] initWithSampleBuffer: nil
+      timestamp: kCMTimeZero];
+  assert([second sampleBufferWasDropped] && ![first depthDataWasDropped]);
+  assert(![sync appendData: second forOutput: b]);
+  NSArray *pair = [sync appendData: first forOutput: a];
+  assert([pair firstObject] == first && [pair lastObject] == second);
+  RELEASE(first);
+  RELEASE(second);
+  RELEASE(sync);
+  RELEASE(a);
+  RELEASE(b);
+  RELEASE(depth);
+
+  AVContentKeySession *keys = [AVContentKeySession contentKeySessionWithKeySystem:
+    AVContentKeySystemFairPlayStreaming];
+  AVContentKeyRequest *request = [keys processContentKeyRequestWithIdentifier:
+    @"one" initializationData: nil options: nil];
+  AVContentKeyRequest *pending = [keys processContentKeyRequestWithIdentifier:
+    @"two" initializationData: nil options: nil];
+  NSData *data = [NSData dataWithBytes: "test" length: 4];
+  [request processContentKeyResponse: [AVContentKeyResponse
+    contentKeyResponseWithFairPlayStreamingKeyResponseData: data]];
+  assert([[[request response] data] isEqual: data]);
+  [keys expire];
+  assert([request status] == AVContentKeyRequestStatusReceivedResponse);
+  assert([pending status] == AVContentKeyRequestStatusCancelled);
+  assert(![keys processContentKeyRequestWithIdentifier: @"three"
+    initializationData: nil options: nil]);
+}
+
+static void
+testBackendClasses(NSString *path)
 {
   NSString *list;
   NSEnumerator *enumerator;
@@ -214,21 +273,15 @@ testUnavailableClasses(NSString *path)
   while ((name = [enumerator nextObject]) != nil)
     {
       Class cls;
-      BOOL raised;
-
       if ([name length] == 0) continue;
+#if !GS_HAVE_NSURLSESSION
+      if ([name isEqual: @"AVAggregateAssetDownloadTask"]) continue;
+#endif
       cls = NSClassFromString(name);
       assert(cls != Nil);
-      raised = NO;
-      @try { id object = [[cls alloc] init]; RELEASE(object); }
-      @catch (NSException *exception)
-        {
-          raised = [[exception name] isEqual: NSInternalInconsistencyException]
-            && [[exception reason] rangeOfString: @"backend"].location
-              != NSNotFound;
-        }
-      if (!raised) NSLog(@"Expected explicit backend failure for %@", name);
-      assert(raised);
+      id object = [[cls alloc] init];
+      assert(object != nil);
+      RELEASE(object);
     }
 }
 
@@ -242,7 +295,8 @@ main(int argc, const char **argv)
   testCompositionAndAudio();
   testMediaSelection();
   testQueueAndCapture();
-  testUnavailableClasses([NSString stringWithUTF8String: argv[1]]);
+  testBackendModels();
+  testBackendClasses([NSString stringWithUTF8String: argv[1]]);
   RELEASE(pool);
   return 0;
 }

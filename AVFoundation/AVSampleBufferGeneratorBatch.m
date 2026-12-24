@@ -8,21 +8,52 @@
 */
 
 #import <AVFoundation/AVSampleBufferGeneratorBatch.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVSampleBufferGenerator.h>
+#import <AVFoundation/AVSampleBufferRequest.h>
+#import <AVFoundation/GSAVSampleBuffer.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVSampleBufferGeneratorBatch
+@synthesize generator = _generator;
 
-- (id) init
+- (id) initWithGenerator: (AVSampleBufferGenerator *)generator
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVSampleBufferGeneratorBatch"
-    @" (sample-buffer processing)");
-  return nil;
+  if ((self = [super init]))
+    {
+      ASSIGN(_generator, generator);
+      _requests = [NSMutableArray new];
+    }
+  return self;
+}
+
+- (void) addRequest: (AVSampleBufferRequest *)request
+{
+  if (request)
+    [_requests addObject: request];
+}
+
+- (NSArray *) generateWithError: (NSError **)error
+{
+  NSMutableArray *samples = [NSMutableArray array];
+  for (AVSampleBufferRequest *request in _requests)
+    {
+      GSAVSampleBuffer *sample = [_generator createSampleBufferForRequest: request
+                                                                    error: error];
+      if (!sample)
+        return nil;
+      [samples addObject: sample];
+      RELEASE(sample);
+    }
+  return samples;
+}
+
+- (void) dealloc
+{
+  RELEASE(_requests);
+  RELEASE(_generator);
+  DEALLOC
 }
 
 @end
-
 #endif

@@ -10,17 +10,24 @@
 #ifndef _AVAssetWriterInputTaggedPixelBufferGroupAdaptor_h_GNUSTEP_INCLUDE
 #define _AVAssetWriterInputTaggedPixelBufferGroupAdaptor_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVAssetWriterInputPixelBufferAdaptor.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVAssetWriterInput;
 
-@interface AVAssetWriterInputTaggedPixelBufferGroupAdaptor : NSObject
+@interface AVAssetWriterInputTaggedPixelBufferGroupAdaptor
+    : AVAssetWriterInputPixelBufferAdaptor
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
++ (id) assetWriterInputTaggedPixelBufferGroupAdaptorWithAssetWriterInput:
+        (AVAssetWriterInput *)input
+                                            sourcePixelBufferAttributes:
+                                              (NSDictionary *)attributes;
+
+/** Pass one tag mapped to an RGB24 sample. Multiview input is unsupported. */
+- (BOOL) appendTaggedPixelBufferGroup: (NSDictionary *)group
+                withPresentationTime: (CMTime)time;
 @end
-
 #endif
-
 #endif

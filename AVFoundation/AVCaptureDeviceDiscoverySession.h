@@ -22,16 +22,15 @@
 
 /**
  * Returns an autoreleased discovery session for the requested device types,
- * media type, and position. No devices are currently discovered because no
- * capture backend is available.
+ * media type, and position. Pass no type filter and position zero to
+ * discover available audio inputs.
  */
 + (id) discoverySessionWithDeviceTypes: (NSArray *)deviceTypes
                             mediaType: (NSString *)mediaType
                              position: (NSInteger)position;
 
 /**
- * Returns the available capture devices. Currently returns an empty array
- * because no capture backend is available.
+ * Returns the snapshot of available capture devices.
  */
 - (NSArray *) devices;
 

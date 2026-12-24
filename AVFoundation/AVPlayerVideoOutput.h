@@ -10,17 +10,27 @@
 #ifndef _AVPlayerVideoOutput_h_GNUSTEP_INCLUDE
 #define _AVPlayerVideoOutput_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVPlayer;
+@class AVPlayerItem;
+@class AVPlayerItemVideoOutput;
+@class GSAVSampleBuffer;
 
 @interface AVPlayerVideoOutput : NSObject
+{
+  AVPlayerItem *_item;
+  AVPlayerItemVideoOutput *_output;
+  AVPlayer *_player;
+}
+@property (nonatomic, readonly) AVPlayer *player;
 
-/** Unavailable until the required backend is integrated. */
-- (id) init;
+- (id) initWithPlayer: (AVPlayer *)player;
+
+- (GSAVSampleBuffer *) copyCurrentSampleBuffer;
+
+- (void) detach;
 @end
-
 #endif
-
 #endif

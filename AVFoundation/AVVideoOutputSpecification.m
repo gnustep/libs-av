@@ -8,20 +8,46 @@
 */
 
 #import <AVFoundation/AVVideoOutputSpecification.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVAssetReaderTrackOutput.h>
+#import <AVFoundation/AVAssetTrack.h>
+#import <AVFoundation/AVMediaFormat.h>
+#import <AVFoundation/GSAVMediaSettings.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVVideoOutputSpecification
+@synthesize pixelBufferAttributes = _pixelBufferAttributes;
 
-- (id) init
+- (id) initWithPixelBufferAttributes: (NSDictionary *)attributes
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVVideoOutputSpecification (media processing)");
-  return nil;
+  if ((self = [super init]))
+    {
+      NSString *format = [attributes objectForKey: GSAVPixelFormatKey];
+      if (format && ![format isEqual: @"rgb24"] && ![format isEqual: @"bgra"])
+        {
+          RELEASE(self);
+          return nil;
+        }
+      ASSIGNCOPY(_pixelBufferAttributes, attributes);
+    }
+  return self;
+}
+
+- (AVAssetReaderTrackOutput *) outputForTrack: (AVAssetTrack *)track
+{
+  if (![[track mediaType] isEqual: AVMediaTypeVideo])
+    return nil;
+  return [AVAssetReaderTrackOutput
+    assetReaderTrackOutputWithTrack: track
+                     outputSettings: _pixelBufferAttributes
+                                      ?: [NSDictionary dictionary]];
+}
+
+- (void) dealloc
+{
+  RELEASE(_pixelBufferAttributes);
+  DEALLOC
 }
 
 @end
-
 #endif

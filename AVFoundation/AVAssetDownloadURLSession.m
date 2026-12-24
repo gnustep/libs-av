@@ -9,6 +9,7 @@
 
 #import <AVFoundation/AVAssetDownloadURLSession.h>
 #import <AVFoundation/AVURLAsset.h>
+#import <AVFoundation/AVMediaSelection.h>
 #import "AVAssetDownloadTaskPrivate.h"
 #import "AVAssetDownloadConfigurationPrivate.h"
 #import <Foundation/Foundation.h>
@@ -108,12 +109,19 @@
                                       destinationURL: (NSURL *)destinationURL
                                              options: (NSDictionary *)options
 {
+  return [self _taskOfClass: [AVAssetDownloadTask class] asset: asset
+    destination: destinationURL options: options];
+}
+
+- (id) _taskOfClass: (Class)taskClass asset: (AVURLAsset *)asset
+        destination: (NSURL *)destinationURL options: (NSDictionary *)options
+{
   AVAssetDownloadTask *task;
 
   @synchronized (self)
     {
       if (_assetInvalidating) return nil;
-      task = AUTORELEASE([[AVAssetDownloadTask alloc]
+      task = AUTORELEASE([[taskClass alloc]
         _initWithURLAsset: asset destinationURL: destinationURL
         options: options]);
       [task _setDownloadSession: self];
@@ -126,6 +134,28 @@
                                           assetTitle: (NSString *)title
                                     assetArtworkData: (NSData *)artwork
                                              options: (NSDictionary *)options
+{
+  return [self _taskForAsset: asset selections: nil title: title
+    artwork: artwork options: options];
+}
+
+- (AVAggregateAssetDownloadTask *) aggregateAssetDownloadTaskWithURLAsset: (AVURLAsset *)asset
+    mediaSelections: (NSArray *)selections
+         assetTitle: (NSString *)title
+   assetArtworkData: (NSData *)artwork
+            options: (NSDictionary *)options
+{
+  if (![selections count] || ![[asset URL] isFileURL]) return nil;
+  for (AVMediaSelection *selection in selections)
+    if (![selection isKindOfClass: [AVMediaSelection class]]
+        || [selection asset] != asset) return nil;
+  return [self _taskForAsset: asset selections: selections title: title
+    artwork: artwork options: options];
+}
+
+- (id) _taskForAsset: (AVURLAsset *)asset selections: (NSArray *)selections
+               title: (NSString *)title artwork: (NSData *)artwork
+             options: (NSDictionary *)options
 {
   NSString *directory;
   NSString *filename;
@@ -149,7 +179,11 @@
   if (artwork != nil)
     [storedOptions setObject: AUTORELEASE([artwork copy])
                       forKey: @"GNUstepAssetArtworkData"];
-  task = [self assetDownloadTaskWithURLAsset: asset destinationURL:
+  if (selections)
+    [storedOptions setObject: AUTORELEASE([selections copy])
+                      forKey: @"GNUstepMediaSelections"];
+  task = [self _taskOfClass: selections ? [AVAggregateAssetDownloadTask class]
+    : [AVAssetDownloadTask class] asset: asset destination:
     [NSURL fileURLWithPath:
       [directory stringByAppendingPathComponent: filename]]
     options: storedOptions];
@@ -204,6 +238,15 @@
     {
       [_assetDelegate URLSession: self assetDownloadTask: task
         didFinishDownloadingToURL: [task destinationURL]];
+    }
+  if (![task error] && [task isKindOfClass: [AVAggregateAssetDownloadTask class]]
+    && [_assetDelegate respondsToSelector:
+      @selector(URLSession:aggregateAssetDownloadTask:didCompleteForMediaSelection:)])
+    {
+      AVAggregateAssetDownloadTask *aggregate = (AVAggregateAssetDownloadTask *)task;
+      for (AVMediaSelection *selection in [aggregate mediaSelections])
+        [_assetDelegate URLSession: self aggregateAssetDownloadTask: aggregate
+          didCompleteForMediaSelection: selection];
     }
   if ([delegate respondsToSelector:
     @selector(URLSession:task:didCompleteWithError:)])

@@ -8,20 +8,23 @@
 */
 
 #import <AVFoundation/AVCaptureMovieFileOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/GSAVSampleBuffer.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureMovieFileOutput
+@synthesize videoSettings = _videoSettings;
 
-- (id) init
+- (NSDictionary *) settingsForSample: (GSAVSampleBuffer *)sample
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCaptureMovieFileOutput (camera capture)");
-  return nil;
+  return _videoSettings ?: [super settingsForSample: sample];
+}
+
+- (void) dealloc
+{
+  RELEASE(_videoSettings);
+  DEALLOC
 }
 
 @end
-
 #endif

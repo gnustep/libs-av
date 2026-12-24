@@ -10,17 +10,23 @@
 #ifndef _AVExternalStorageDeviceDiscoverySession_h_GNUSTEP_INCLUDE
 #define _AVExternalStorageDeviceDiscoverySession_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVExternalStorageDeviceDiscoverySession : NSObject
+{
+  NSArray *_roots;
+}
+@property (nonatomic, readonly) NSArray *roots;
 
-/** Unavailable until a external device discovery backend is integrated. */
 - (id) init;
+
++ (id) sharedSession;
+
+- (id) initWithRoots: (NSArray *)roots;
+
+- (NSArray *) externalStorageDevices;
 @end
-
 #endif
-
 #endif

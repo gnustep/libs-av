@@ -8,20 +8,44 @@
 */
 
 #import <AVFoundation/AVCapturePhotoOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVCapturePhoto.h>
+#import <AVFoundation/AVCapturePhotoSettings.h>
+#import <AVFoundation/GSAVSampleBuffer.h>
+#import "GSAVMediaBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCapturePhotoOutput
+@synthesize latestFrame = _latestFrame;
 
-- (id) init
+- (BOOL) appendSampleBuffer: (GSAVSampleBuffer *)sample
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCapturePhotoOutput (camera capture)");
-  return nil;
+  if (![[sample formatName] isEqual: @"rgb24"] || [sample isCompressed])
+    return NO;
+  ASSIGN(_latestFrame, sample);
+  return YES;
+}
+
+- (AVCapturePhoto *) photoWithSettings: (AVCapturePhotoSettings *)settings
+{
+  return AUTORELEASE([[AVCapturePhoto alloc] initWithSampleBuffer: _latestFrame
+                                                         settings: settings]);
+}
+
+- (void) capturePhotoWithSettings: (AVCapturePhotoSettings *)settings
+                        delegate: (id)delegate
+{
+  AVCapturePhoto *photo = [self photoWithSettings: settings];
+  NSError *error = photo ? nil : GSAVMediaError(@"No RGB frame available", 0);
+  if ([delegate respondsToSelector: @selector(captureOutput:didFinishProcessingPhoto:error:)])
+    [delegate captureOutput: self didFinishProcessingPhoto: photo error: error];
+}
+
+- (void) dealloc
+{
+  RELEASE(_latestFrame);
+  DEALLOC
 }
 
 @end
-
 #endif

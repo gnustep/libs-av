@@ -10,17 +10,21 @@
 #ifndef _AVCaptureVideoPreviewLayer_h_GNUSTEP_INCLUDE
 #define _AVCaptureVideoPreviewLayer_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVCaptureSession;
+@class GSAVSampleBuffer;
 
 @interface AVCaptureVideoPreviewLayer : NSObject
+{
+  AVCaptureSession *_session;
+}
+@property (nonatomic, retain) AVCaptureSession *session;
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
++ (id) layerWithSession: (AVCaptureSession *)session;
+
+- (GSAVSampleBuffer *) currentFrame;
 @end
-
 #endif
-
 #endif

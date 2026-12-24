@@ -8,21 +8,53 @@
 */
 
 #import <AVFoundation/AVAssetReaderVideoCompositionOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVAssetTrack.h>
+#import <AVFoundation/AVVideoComposition.h>
+#import <AVFoundation/AVMediaFormat.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVAssetReaderVideoCompositionOutput
+@synthesize videoTracks = _videoTracks;
+@synthesize videoComposition = _videoComposition;
 
-- (id) init
++ (id) assetReaderVideoCompositionOutputWithVideoTracks: (NSArray *)tracks
+                                         videoSettings: (NSDictionary *)settings
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVAssetReaderVideoCompositionOutput"
-    @" (media processing)");
-  return nil;
+  return AUTORELEASE([[self alloc] initWithVideoTracks: tracks
+                                         videoSettings: settings]);
+}
+
+- (id) initWithVideoTracks: (NSArray *)tracks videoSettings: (NSDictionary *)settings
+{
+  if (![tracks count])
+    {
+      RELEASE(self);
+      return nil;
+    }
+  for (AVAssetTrack *track in tracks)
+    if (![[track mediaType] isEqual: AVMediaTypeVideo])
+      {
+        RELEASE(self);
+        return nil;
+      }
+  if ((self = [super initWithTrack: [tracks firstObject]
+                    outputSettings: settings ?: [NSDictionary dictionary]]))
+    ASSIGNCOPY(_videoTracks, tracks);
+  return self;
+}
+
+- (NSDictionary *) videoSettings
+{
+  return [self outputSettings];
+}
+
+- (void) dealloc
+{
+  RELEASE(_videoTracks);
+  RELEASE(_videoComposition);
+  DEALLOC
 }
 
 @end
-
 #endif

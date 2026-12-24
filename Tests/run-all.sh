@@ -14,5 +14,6 @@ if pkg-config --exists sdl2; then
   sh "$test_root/Tests/run-speech.sh"
   if command -v ffmpeg >/dev/null && pkg-config --exists libavcodec libavformat libavutil libswscale libswresample; then
     sh "$test_root/Tests/run-player.sh"
+    sh "$test_root/Tests/run-portable-media.sh"
   fi
 fi

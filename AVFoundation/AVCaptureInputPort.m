@@ -8,20 +8,33 @@
 */
 
 #import <AVFoundation/AVCaptureInputPort.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCaptureInputPort
+@synthesize mediaType = _mediaType;
+@synthesize enabled = _enabled;
 
-- (id) init
+- (id) initWithMediaType: (NSString *)mediaType
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCaptureInputPort (camera capture)");
-  return nil;
+  if ((self = [super init]))
+    {
+      ASSIGNCOPY(_mediaType, mediaType);
+      _enabled = YES;
+    }
+  return self;
+}
+
+- (BOOL) isEnabled
+{
+  return _enabled;
+}
+
+- (void) dealloc
+{
+  RELEASE(_mediaType);
+  DEALLOC
 }
 
 @end
-
 #endif

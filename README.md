@@ -255,8 +255,19 @@ The player handles local files of known duration, the first audio and
 video tracks, pause, seek, positive rates and end notifications.
 `AVQueuePlayer` advances automatically. Video can play silently without
 SDL2. Decoding and seeking run on the caller's run loop and may block
-briefly. Rate changes affect pitch. Network streams, subtitles,
-`AVPlayerLayer` and CoreVideo pixel buffers remain unsupported.
+briefly. Rate changes affect pitch. `AVPlayerLayer` exposes the
+current RGB frame through `copyCurrentSampleBuffer`. Attach a legible output
+to read embedded text cues or a metadata output to query timed ID3 events.
+Network streams and CoreVideo pixel buffers remain unsupported.
+
+### Recording and capture
+
+`AVAudioRecorder` uses SDL2 to record a local float PCM WAV file.
+`AVCaptureSession` accepts one SDL2 audio device input or X11 screen input.
+Use a thread with an active run loop and stop recording to finalize the file.
+The build detects X11 for screen capture and Cairo for caption rendering
+through pkg-config. See [backend coverage](IMPLEMENTATION_STATUS.md#backend-coverage)
+for supported formats, local aggregate downloads, and provider requirements.
 
 Run `sh Tests/run-speech.sh` and `sh Tests/run-player.sh` after building
 to test these paths with dummy and unavailable SDL devices.

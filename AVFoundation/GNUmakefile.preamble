@@ -49,3 +49,13 @@ endif
 ifeq ($(GNUSTEP_TARGET_OS),linux-gnu)
 AVFoundation_LIBRARIES_DEPEND_UPON += -ldl
 endif
+
+# Optional CPU caption rendering and X11 screen capture.
+ifneq ($(shell pkg-config --libs cairo 2>/dev/null),)
+ADDITIONAL_OBJCFLAGS += $(shell pkg-config --cflags cairo) -DAVFOUNDATION_HAVE_CAIRO=1
+AVFoundation_LIBRARIES_DEPEND_UPON += $(shell pkg-config --libs cairo)
+endif
+ifneq ($(shell pkg-config --libs x11 2>/dev/null),)
+ADDITIONAL_OBJCFLAGS += $(shell pkg-config --cflags x11) -DAVFOUNDATION_HAVE_X11=1
+AVFoundation_LIBRARIES_DEPEND_UPON += $(shell pkg-config --libs x11)
+endif

@@ -15,8 +15,10 @@
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
+@class GSAVSampleBuffer;
 @interface AVCaptureVideoDataOutput : AVCaptureOutput
 {
+  GSAVSampleBuffer *_latestSampleBuffer;
   NSDictionary * _videoSettings;
 }
 
@@ -29,6 +31,9 @@
  * Sets the video output settings dictionary to <var>value</var>.
  */
 - (void) setVideoSettings: (NSDictionary *)value;
+
+/** Latest native sample delivered by the capture session. */
+- (GSAVSampleBuffer *) latestSampleBuffer;
 
 @end
 

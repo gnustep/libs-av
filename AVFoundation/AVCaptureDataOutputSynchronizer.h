@@ -10,17 +10,24 @@
 #ifndef _AVCaptureDataOutputSynchronizer_h_GNUSTEP_INCLUDE
 #define _AVCaptureDataOutputSynchronizer_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVCaptureOutput;
+@class AVCaptureSynchronizedData;
 
 @interface AVCaptureDataOutputSynchronizer : NSObject
+{
+  NSMutableDictionary *_pending;
+  double _time;
+  NSArray *_dataOutputs;
+}
+@property (nonatomic, readonly) NSArray *dataOutputs;
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (id) initWithDataOutputs: (NSArray *)outputs;
+
+- (NSArray *) appendData: (AVCaptureSynchronizedData *)data
+              forOutput: (AVCaptureOutput *)output;
 @end
-
 #endif
-
 #endif

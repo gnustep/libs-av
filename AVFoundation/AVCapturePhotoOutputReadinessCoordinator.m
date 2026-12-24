@@ -8,21 +8,30 @@
 */
 
 #import <AVFoundation/AVCapturePhotoOutputReadinessCoordinator.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVCapturePhotoOutput.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVCapturePhotoOutputReadinessCoordinator
+@synthesize photoOutput = _photoOutput;
 
-- (id) init
+- (id) initWithPhotoOutput: (AVCapturePhotoOutput *)output
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVCapturePhotoOutputReadinessCoordinator"
-    @" (camera capture)");
-  return nil;
+  if ((self = [super init]))
+    ASSIGN(_photoOutput, output);
+  return self;
+}
+
+- (BOOL) isReadyForCapture
+{
+  return [_photoOutput latestFrame] != nil;
+}
+
+- (void) dealloc
+{
+  RELEASE(_photoOutput);
+  DEALLOC
 }
 
 @end
-
 #endif

@@ -10,17 +10,21 @@
 #ifndef _AVPlaybackCoordinator_h_GNUSTEP_INCLUDE
 #define _AVPlaybackCoordinator_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVPlaybackCoordinationMedium;
 
 @interface AVPlaybackCoordinator : NSObject
+{
+  AVPlaybackCoordinationMedium *_coordinationMedium;
+}
+@property (nonatomic, retain) AVPlaybackCoordinationMedium *coordinationMedium;
 
-/** Unavailable until a media processing backend is integrated. */
 - (id) init;
+
+- (void) coordinateRate: (float)rate time: (CMTime)time;
 @end
-
 #endif
-
 #endif

@@ -10,17 +10,27 @@
 #ifndef _AVPortraitEffectsMatte_h_GNUSTEP_INCLUDE
 #define _AVPortraitEffectsMatte_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVPortraitEffectsMatte : NSObject
+{
+  NSData *_mattingImage;
+  NSUInteger _width;
+  NSUInteger _height;
+  NSString *_matteType;
+}
+@property (nonatomic, readonly) NSData *mattingImage;
+@property (nonatomic, readonly) NSUInteger width;
+@property (nonatomic, readonly) NSUInteger height;
+@property (nonatomic, copy) NSString *matteType;
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
+- (id) initWithData: (NSData *)data
+             width: (NSUInteger)width
+            height: (NSUInteger)height;
+
+- (float) valueAtX: (NSUInteger)x y: (NSUInteger)y;
 @end
-
 #endif
-
 #endif

@@ -8,21 +8,28 @@
 */
 
 #import <AVFoundation/AVAssetReaderSampleReferenceOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVAssetTrack.h>
+#import <AVFoundation/AVURLAsset.h>
+#import <AVFoundation/AVAssetReader.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVAssetReaderSampleReferenceOutput
 
-- (id) init
++ (id) assetReaderSampleReferenceOutputWithTrack: (AVAssetTrack *)track
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVAssetReaderSampleReferenceOutput"
-    @" (media processing)");
-  return nil;
+  return AUTORELEASE([[self alloc] initWithTrack: track]);
+}
+
+- (id) initWithTrack: (AVAssetTrack *)track
+{
+  return [super initWithTrack: track outputSettings: nil];
+}
+
+- (NSURL *) sampleReferenceURL
+{
+  return [(AVURLAsset *)[_reader asset] URL];
 }
 
 @end
-
 #endif

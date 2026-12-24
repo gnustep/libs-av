@@ -8,21 +8,32 @@
 */
 
 #import <AVFoundation/AVSampleBufferRequest.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVAssetTrack.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVSampleBufferRequest
+@synthesize track = _track;
+@synthesize startTime = _startTime;
+@synthesize outputSettings = _outputSettings;
 
-- (id) init
+- (id) initWithTrack: (AVAssetTrack *)track
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVSampleBufferRequest"
-    @" (sample-buffer processing)");
-  return nil;
+  if ((self = [super init]))
+    {
+      ASSIGN(_track, track);
+      _startTime = kCMTimeZero;
+      _outputSettings = [NSDictionary new];
+    }
+  return self;
+}
+
+- (void) dealloc
+{
+  RELEASE(_track);
+  RELEASE(_outputSettings);
+  DEALLOC
 }
 
 @end
-
 #endif

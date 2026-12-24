@@ -10,17 +10,27 @@
 #ifndef _AVAssetReaderVideoCompositionOutput_h_GNUSTEP_INCLUDE
 #define _AVAssetReaderVideoCompositionOutput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVAssetReaderOutput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVAssetReaderTrackOutput.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVVideoComposition;
 
-@interface AVAssetReaderVideoCompositionOutput : AVAssetReaderOutput
+@interface AVAssetReaderVideoCompositionOutput : AVAssetReaderTrackOutput
+{
+  NSArray *_videoTracks;
+  AVVideoComposition *_videoComposition;
+}
+@property (nonatomic, readonly) NSArray *videoTracks;
+@property (nonatomic, retain) AVVideoComposition *videoComposition;
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
++ (id) assetReaderVideoCompositionOutputWithVideoTracks: (NSArray *)tracks
+                                         videoSettings: (NSDictionary *)settings;
+
+- (id) initWithVideoTracks: (NSArray *)tracks
+            videoSettings: (NSDictionary *)settings;
+
+- (NSDictionary *) videoSettings;
 @end
-
 #endif
-
 #endif

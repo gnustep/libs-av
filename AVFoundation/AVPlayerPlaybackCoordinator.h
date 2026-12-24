@@ -10,17 +10,22 @@
 #ifndef _AVPlayerPlaybackCoordinator_h_GNUSTEP_INCLUDE
 #define _AVPlayerPlaybackCoordinator_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVPlaybackCoordinator.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVPlaybackCoordinator.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVPlaybackCoordinationMedium;
+@class AVPlayer;
 
 @interface AVPlayerPlaybackCoordinator : AVPlaybackCoordinator
+{
+  AVPlayer *_player;
+}
+@property (nonatomic, readonly) AVPlayer *player;
 
-/** Unavailable until the required backend is integrated. */
-- (id) init;
+- (id) initWithPlayer: (AVPlayer *)player;
+
+- (void) setCoordinationMedium: (AVPlaybackCoordinationMedium *)medium;
 @end
-
 #endif
-
 #endif

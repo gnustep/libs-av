@@ -10,24 +10,41 @@
 #ifndef _AVContentKeySession_h_GNUSTEP_INCLUDE
 #define _AVContentKeySession_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVContentKeyReportGroup;
+@class AVContentKeyRequest;
+extern NSString *const AVContentKeySystemFairPlayStreaming;
+@class AVContentKeySession;
+@protocol AVContentKeySessionDelegate
 
-@interface AVContentKeySession : NSObject
-
-/** Unavailable until a DRM backend is integrated. */
-- (id) init;
-
-/**
- * Returns nil because content key sessions for <var>keySystem</var> require
- * an unavailable DRM backend.
- */
-+ (id) contentKeySessionWithKeySystem: (NSString *)keySystem;
-
+- (void) contentKeySession: (AVContentKeySession *)session
+  didProvideContentKeyRequest: (AVContentKeyRequest *)request;
 @end
 
-#endif
+@interface AVContentKeySession : NSObject
+{
+  NSString *_keySystem;
+  id _delegate;
+  AVContentKeyReportGroup *_reportGroup;
+  BOOL _expired;
+}
+@property (nonatomic, readonly) NSString *keySystem;
+@property (nonatomic, assign) id delegate;
+@property (nonatomic, readonly) AVContentKeyReportGroup *reportGroup;
+@property (nonatomic, readonly) BOOL expired;
 
+- (id) init;
+
++ (id) contentKeySessionWithKeySystem: (NSString *)keySystem;
+
+- (AVContentKeyRequest *) processContentKeyRequestWithIdentifier: (id)identifier
+                                             initializationData: (NSData *)data
+                                                        options:
+                                                          (NSDictionary *)options;
+
+- (void) expire;
+@end
+#endif
 #endif

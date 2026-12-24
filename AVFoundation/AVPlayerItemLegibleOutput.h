@@ -10,17 +10,22 @@
 #ifndef _AVPlayerItemLegibleOutput_h_GNUSTEP_INCLUDE
 #define _AVPlayerItemLegibleOutput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVPlayerItemOutput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVPlayerItemOutput.h>
+#import <AVFoundation/AVTime.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
+@class AVAsset;
 @interface AVPlayerItemLegibleOutput : AVPlayerItemOutput
+{
+  NSArray *_cues;
+}
+@property (nonatomic, copy) NSArray *cues;
 
-/** Unavailable until the required backend is integrated. */
-- (id) init;
+- (NSArray *) stringsAtTime: (CMTime)time;
+
+- (BOOL) loadCuesFromAsset: (AVAsset *)asset;
 @end
-
 #endif
-
 #endif

@@ -8,25 +8,26 @@
 */
 
 #import <AVFoundation/AVContentKeyResponse.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVContentKeyResponse
-
-- (id) init
-{
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVContentKeyResponse (DRM)");
-  return nil;
-}
+@synthesize data = _data;
 
 + (id) contentKeyResponseWithFairPlayStreamingKeyResponseData: (NSData *)data
 {
-  return nil;
+  if (![data length])
+    return nil;
+  AVContentKeyResponse *r = AUTORELEASE([self new]);
+  r->_data = [data copy];
+  return r;
+}
+
+- (void) dealloc
+{
+  RELEASE(_data);
+  DEALLOC
 }
 
 @end
-
 #endif

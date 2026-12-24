@@ -231,6 +231,15 @@ writeMetadata(NSString *directory)
           assert(![adaptor appendTimedMetadataGroup:
             metadataGroup(CMTimeMake(3, 1), kCMTimeZero)]);
           assert([writer finishWriting]);
+          AVAsset *asset = [AVAsset assetWithURL: [NSURL fileURLWithPath: path]];
+          AVPlayerItemMetadataOutput *output = [AVPlayerItemMetadataOutput new];
+          assert([output loadMetadataFromAsset: asset]);
+          assert([[output timedMetadataGroups] count] == 2);
+          NSArray *items = [[[output timedMetadataGroups] firstObject] items];
+          assert([[(AVMetadataItem *)[items firstObject] value] isEqual: @"Caf\u00e9"]);
+          assert([[[items lastObject] key] isEqual: @"PRIV:example.test"]);
+          assert([[(AVMetadataItem *)[items lastObject] value] length] == 4);
+          RELEASE(output);
         }
       if (test != 0)
         {

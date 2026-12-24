@@ -10,17 +10,26 @@
 #ifndef _AVCaptureDeviceFormat_h_GNUSTEP_INCLUDE
 #define _AVCaptureDeviceFormat_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class GSAVSampleBuffer;
 
 @interface AVCaptureDeviceFormat : NSObject
+{
+  NSString *_mediaType;
+  NSString *_formatDescription;
+  NSSize _dimensions;
+  int _sampleRate;
+  int _channelCount;
+}
+@property (nonatomic, readonly) NSString *mediaType;
+@property (nonatomic, readonly) NSString *formatDescription;
+@property (nonatomic, readonly) NSSize dimensions;
+@property (nonatomic, readonly) int sampleRate;
+@property (nonatomic, readonly) int channelCount;
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (id) initWithSampleBuffer: (GSAVSampleBuffer *)sample;
 @end
-
 #endif
-
 #endif

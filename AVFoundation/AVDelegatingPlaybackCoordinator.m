@@ -8,21 +8,26 @@
 */
 
 #import <AVFoundation/AVDelegatingPlaybackCoordinator.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVDelegatingPlaybackCoordinator
+@synthesize delegate = _delegate;
 
-- (id) init
+- (id) initWithDelegate: (id)delegate
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVDelegatingPlaybackCoordinator"
-    @" (media processing)");
-  return nil;
+  if ((self = [super init]))
+    _delegate = delegate;
+  return self;
+}
+
+- (void) coordinateRate: (float)rate time: (CMTime)time
+{
+  [super coordinateRate: rate time: time];
+  if ([_delegate respondsToSelector: @selector(playbackCoordinator:
+                                                didCoordinateRate: time:)])
+    [_delegate playbackCoordinator: self didCoordinateRate: rate time: time];
 }
 
 @end
-
 #endif

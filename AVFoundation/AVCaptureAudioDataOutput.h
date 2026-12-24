@@ -15,8 +15,10 @@
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
+@class GSAVSampleBuffer;
 @interface AVCaptureAudioDataOutput : AVCaptureOutput
 {
+  GSAVSampleBuffer *_latestSampleBuffer;
   NSDictionary * _audioSettings;
 }
 
@@ -29,6 +31,9 @@
  * Sets the audio output settings dictionary to <var>value</var>.
  */
 - (void) setAudioSettings: (NSDictionary *)value;
+
+/** Latest native sample delivered by the capture session. */
+- (GSAVSampleBuffer *) latestSampleBuffer;
 
 @end
 

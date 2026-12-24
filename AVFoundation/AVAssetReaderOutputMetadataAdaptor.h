@@ -10,17 +10,24 @@
 #ifndef _AVAssetReaderOutputMetadataAdaptor_h_GNUSTEP_INCLUDE
 #define _AVAssetReaderOutputMetadataAdaptor_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVAssetReaderOutput;
+@class AVTimedMetadataGroup;
 
 @interface AVAssetReaderOutputMetadataAdaptor : NSObject
+{
+  AVAssetReaderOutput *_assetReaderOutput;
+}
+@property (nonatomic, readonly) AVAssetReaderOutput *assetReaderOutput;
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
++ (id) assetReaderOutputMetadataAdaptorWithAssetReaderOutput:
+  (AVAssetReaderOutput *)output;
+
+- (id) initWithAssetReaderOutput: (AVAssetReaderOutput *)output;
+
+- (AVTimedMetadataGroup *) nextTimedMetadataGroup;
 @end
-
 #endif
-
 #endif

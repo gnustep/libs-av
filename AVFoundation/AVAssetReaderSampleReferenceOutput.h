@@ -10,17 +10,19 @@
 #ifndef _AVAssetReaderSampleReferenceOutput_h_GNUSTEP_INCLUDE
 #define _AVAssetReaderSampleReferenceOutput_h_GNUSTEP_INCLUDE
 
-#import <AVFoundation/AVAssetReaderTrackOutput.h>
 #import <Foundation/Foundation.h>
+#import <AVFoundation/AVAssetReaderTrackOutput.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVAssetTrack;
 
 @interface AVAssetReaderSampleReferenceOutput : AVAssetReaderTrackOutput
 
-/** Unavailable until a media processing backend is integrated. */
-- (id) init;
++ (id) assetReaderSampleReferenceOutputWithTrack: (AVAssetTrack *)track;
+
+- (id) initWithTrack: (AVAssetTrack *)track;
+
+- (NSURL *) sampleReferenceURL;
 @end
-
 #endif
-
 #endif

@@ -10,17 +10,34 @@
 #ifndef _AVFragmentedMovieMinder_h_GNUSTEP_INCLUDE
 #define _AVFragmentedMovieMinder_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+@class AVFragmentedMovie;
 
 @interface AVFragmentedMovieMinder : NSObject
+{
+  NSTimer *_timer;
+  NSMutableArray *_items;
+  NSTimeInterval _mindingInterval;
+}
+@property (nonatomic, assign) NSTimeInterval mindingInterval;
 
-/** Unavailable until a fragment monitoring backend is integrated. */
 - (id) init;
+
++ (id) fragmentedMovieMinderWithMovie: (AVFragmentedMovie *)movie
+                     mindingInterval: (NSTimeInterval)interval;
+
+- (id) initWithMovie: (AVFragmentedMovie *)movie
+    mindingInterval: (NSTimeInterval)interval;
+
+- (void) addMovie: (AVFragmentedMovie *)movie;
+
+- (void) removeMovie: (AVFragmentedMovie *)movie;
+
+- (NSArray *) movies;
+
+- (void) refresh;
 @end
-
 #endif
-
 #endif

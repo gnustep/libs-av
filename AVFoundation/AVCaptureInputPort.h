@@ -10,17 +10,21 @@
 #ifndef _AVCaptureInputPort_h_GNUSTEP_INCLUDE
 #define _AVCaptureInputPort_h_GNUSTEP_INCLUDE
 
-#import <Foundation/NSObject.h>
 #import <Foundation/Foundation.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @interface AVCaptureInputPort : NSObject
+{
+  NSString *_mediaType;
+  BOOL _enabled;
+}
+@property (nonatomic, readonly) NSString *mediaType;
+@property (nonatomic, assign) BOOL enabled;
 
-/** Unavailable until a camera capture backend is integrated. */
-- (id) init;
+- (id) initWithMediaType: (NSString *)mediaType;
+
+- (BOOL) isEnabled;
 @end
-
 #endif
-
 #endif

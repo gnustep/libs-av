@@ -8,20 +8,26 @@
 */
 
 #import <AVFoundation/AVPersistableContentKeyRequest.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import "GSAVMediaBackendPrivate.h"
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVPersistableContentKeyRequest
 
-- (id) init
+- (NSData *) persistableContentKeyFromKeyVendorResponse: (NSData *)response
+                                               options: (NSDictionary *)options
+                                                 error: (NSError **)error
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVPersistableContentKeyRequest (DRM)");
+  if (error)
+    *error = nil;
+  id provider = [options objectForKey: @"GSAVContentKeyProvider"];
+  if ([provider respondsToSelector: @selector(persistableKeyForRequest:
+                                                             response: error:)])
+    return [provider persistableKeyForRequest: self response: response error: error];
+  if (error)
+    *error = GSAVMediaError(@"A persistence provider is required", 0);
   return nil;
 }
 
 @end
-
 #endif

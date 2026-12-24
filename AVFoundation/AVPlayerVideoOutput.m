@@ -8,21 +8,57 @@
 */
 
 #import <AVFoundation/AVPlayerVideoOutput.h>
-#import <Foundation/Foundation.h>
-#import "AVBackendPrivate.h"
+#import <AVFoundation/AVPlayer.h>
+#import <AVFoundation/AVPlayerItem.h>
+#import <AVFoundation/AVPlayerItemVideoOutput.h>
+#import <AVFoundation/GSAVSampleBuffer.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
 
 @implementation AVPlayerVideoOutput
+@synthesize player = _player;
 
-- (id) init
+- (id) initWithPlayer: (AVPlayer *)player
 {
-  RELEASE(self);
-  AVRaiseUnsupportedBackend(@"AVPlayerVideoOutput"
-    @" (video output or playback coordination)");
-  return nil;
+  if ((self = [super init]))
+    {
+      ASSIGN(_player, player);
+      [self _attach];
+    }
+  return self;
+}
+
+- (void) _attach
+{
+  if (_item == [_player currentItem])
+    return;
+  [_item removeOutput: _output];
+  ASSIGN(_item, [_player currentItem]);
+  DESTROY(_output);
+  _output = [AVPlayerItemVideoOutput new];
+  [_item addOutput: _output];
+}
+
+- (GSAVSampleBuffer *) copyCurrentSampleBuffer
+{
+  [self _attach];
+  return [_output copySampleBufferForItemTime: [_player currentTime]
+                           itemTimeForDisplay: NULL];
+}
+
+- (void) detach
+{
+  [_item removeOutput: _output];
+  DESTROY(_item);
+  DESTROY(_output);
+  DESTROY(_player);
+}
+
+- (void) dealloc
+{
+  [self detach];
+  DEALLOC
 }
 
 @end
-
 #endif
