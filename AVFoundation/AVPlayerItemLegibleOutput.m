@@ -10,12 +10,62 @@
 #import "AVAssetReader.h"
 #import "AVAssetReaderTrackOutput.h"
 #import "AVMediaFormat.h"
+#import "GSAVMediaBackendPrivate.h"
 #import "AVMutableMetadataItem.h"
 #import <AVFoundation/AVPlayerItemLegibleOutput.h>
 #import <AVFoundation/AVMetadataItem.h>
 #import <AVFoundation/AVTimedMetadataGroup.h>
 
 #if OS_API_VERSION(MAC_OS_X_VERSION_10_0, GS_API_LATEST)
+
+/* FFmpeg ASS packets have eight comma-separated fields before the text.
+ * Commas after that belong to the dialogue. */
+static NSString *
+GSAVASSDialogue(NSString *packet)
+{
+  if (!packet) return nil;
+  NSUInteger start = 0;
+  for (NSUInteger i = 0; i < 8; i++)
+    {
+      NSRange comma = [packet rangeOfString: @"," options: 0
+        range: NSMakeRange(start, [packet length] - start)];
+      if (comma.location == NSNotFound) return nil;
+      start = NSMaxRange(comma);
+    }
+  NSMutableString *text = [NSMutableString string];
+  while (start < [packet length])
+    {
+      NSRange remaining = NSMakeRange(start, [packet length] - start);
+      NSRange tag = [packet rangeOfString: @"{" options: 0 range: remaining];
+      if (tag.location == NSNotFound) break;
+      NSRange end = [packet rangeOfString: @"}" options: 0
+        range: NSMakeRange(tag.location, [packet length] - tag.location)];
+      if (end.location == NSNotFound) break;
+      [text appendString: [packet substringWithRange:
+        NSMakeRange(start, tag.location - start)]];
+      start = NSMaxRange(end);
+    }
+  [text appendString: [packet substringFromIndex: start]];
+  [text replaceOccurrencesOfString: @"\\N" withString: @"\n"
+    options: NSCaseInsensitiveSearch range: NSMakeRange(0, [text length])];
+  [text replaceOccurrencesOfString: @"\\h" withString: @" "
+    options: 0 range: NSMakeRange(0, [text length])];
+  return text;
+}
+
+static void
+GSAVAddCue(NSMutableArray *groups, NSString *text, CMTimeRange range)
+{
+  if (![text length] || !AVTimeIsNumeric(range.start)
+      || !AVTimeIsNumeric(range.duration) || range.duration.value <= 0)
+    return;
+  AVMutableMetadataItem *item = AUTORELEASE([AVMutableMetadataItem new]);
+  [item setKey: @"text"];
+  [item setValue: text];
+  AVTimedMetadataGroup *group = AUTORELEASE([[AVTimedMetadataGroup alloc]
+    initWithItems: [NSArray arrayWithObject: item] timeRange: range]);
+  [groups addObject: group];
+}
 
 @implementation AVPlayerItemLegibleOutput
 @synthesize cues = _cues;
@@ -82,13 +132,35 @@
   if (![reader startReading])
     return NO;
   NSMutableArray *groups = [NSMutableArray array];
+#ifdef AVFOUNDATION_HAVE_FFMPEG_MEDIA
+  GSAVClosedCaptionDecoder *decoder = nil;
+#endif
   GSAVSampleBuffer *sample;
   while ((sample = [output copyNextSampleBuffer]))
     {
       @autoreleasepool
       {
         NSString *format = [sample formatName];
+#ifdef AVFOUNDATION_HAVE_FFMPEG_MEDIA
+        if (decoder || [format isEqual: @"eia_608"])
+          {
+            if (!decoder)
+              decoder = [[GSAVClosedCaptionDecoder alloc] initWithSample: sample];
+            if (!decoder)
+              {
+                RELEASE(sample);
+                [reader cancelReading];
+                return NO;
+              }
+            CMTimeRange range = kCMTimeRangeInvalid;
+            for (NSString *event in [decoder decodeSample: sample timeRange: &range])
+              GSAVAddCue(groups, GSAVASSDialogue(event), range);
+            RELEASE(sample);
+            continue;
+          }
+#endif
         NSData *data = [sample data];
+        BOOL ass = [format isEqual: @"ass"] || [format isEqual: @"ssa"];
         if ([format isEqual: @"mov_text"] && [data length] >= 2)
           {
             const unsigned char *bytes = [data bytes];
@@ -97,7 +169,7 @@
                      ? [data subdataWithRange: NSMakeRange(2, count)]
                      : nil;
           }
-        else if (![format isEqual: @"subrip"] && ![format isEqual: @"webvtt"]
+        else if (!ass && ![format isEqual: @"subrip"] && ![format isEqual: @"webvtt"]
                  && ![format isEqual: @"text"])
           {
             RELEASE(sample);
@@ -108,23 +180,15 @@
                                   initWithData: data
                                       encoding: NSUTF8StringEncoding])
                               : nil;
-        if ([text length] && AVTimeIsNumeric([sample presentationTimeStamp])
-            && AVTimeIsNumeric([sample duration]) && [sample duration].value > 0)
-          {
-            AVMutableMetadataItem *item
-              = AUTORELEASE([AVMutableMetadataItem new]);
-            [item setKey: @"text"];
-            [item setValue: text];
-            AVTimedMetadataGroup *group
-              = AUTORELEASE([[AVTimedMetadataGroup alloc]
-                initWithItems: [NSArray arrayWithObject: item]
-                    timeRange: CMTimeRangeMake([sample presentationTimeStamp],
-                                              [sample duration])]);
-            [groups addObject: group];
-          }
+        if (ass) text = GSAVASSDialogue(text);
+        GSAVAddCue(groups, text, CMTimeRangeMake([sample presentationTimeStamp],
+          [sample duration]));
         RELEASE(sample);
       }
     }
+#ifdef AVFOUNDATION_HAVE_FFMPEG_MEDIA
+  RELEASE(decoder);
+#endif
   if ([reader status] != AVAssetReaderStatusCompleted || ![groups count])
     return NO;
   [self setCues: groups];

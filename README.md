@@ -264,7 +264,8 @@ Network streams and CoreVideo pixel buffers remain unsupported.
 
 Attach an `AVPlayerItemLegibleOutput` to opt into subtitles for an item.
 Attachment synchronously reads the first supported embedded text track.
-Local UTF-8 SubRip, WebVTT, MOV text and plain text packets are supported.
+Supported formats include UTF-8 SubRip, WebVTT, MOV text, ASS dialogue,
+plain text packets and embedded EIA-608 closed-caption tracks.
 Bitmap subtitles and styled text rendering are unsupported.
 
 ```objc

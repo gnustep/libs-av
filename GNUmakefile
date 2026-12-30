@@ -27,3 +27,16 @@ include $(GNUSTEP_MAKEFILES)/aggregate.make
 .PHONY: documentation
 documentation:
 	$(MAKE) -C Documentation
+
+# Recursive GNUstep installs assume the applications have already been built.
+before-install::
+	$(MAKE) -C Examples all
+
+after-install::
+	$(MAKE) -C Examples install
+
+# Older framework-only installations may have no applications directory.
+ifneq ($(wildcard $(GNUSTEP_APPS)/.),)
+before-uninstall::
+	$(MAKE) -C Examples uninstall
+endif

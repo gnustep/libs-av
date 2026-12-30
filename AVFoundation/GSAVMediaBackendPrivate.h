@@ -21,6 +21,17 @@ NSError *GSAVMediaError(NSString *message, int result);
 BOOL GSAVValidateTimeRange(CMTimeRange range);
 GSAVSampleBuffer *GSAVCreateID3Sample(NSData *data, CMTime time);
 
+#ifdef AVFOUNDATION_HAVE_FFMPEG_MEDIA
+// One decoder per EIA-608 stream. Returns ASS events for completed captions.
+@interface GSAVClosedCaptionDecoder : NSObject
+{
+  void *_context;
+}
+- (id) initWithSample: (GSAVSampleBuffer *)sample;
+- (NSArray *) decodeSample: (GSAVSampleBuffer *)sample timeRange: (CMTimeRange *)range;
+@end
+#endif
+
 @interface GSAVDecoder : NSObject
 {
   void *_state;

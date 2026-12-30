@@ -383,6 +383,62 @@ typedef struct
 @end
 
 #ifdef AVFOUNDATION_HAVE_FFMPEG_MEDIA
+@implementation GSAVClosedCaptionDecoder
+
+- (id) initWithSample: (GSAVSampleBuffer *)sample
+{
+  self = [super init];
+  if (!self) return nil;
+  GSAVSampleStorage *storage = [sample _storage];
+  const AVCodec *codec = avcodec_find_decoder(AV_CODEC_ID_EIA_608);
+  AVCodecContext *context = codec ? avcodec_alloc_context3(codec) : NULL;
+  _context = context;
+  if (context && storage && storage->parameters
+      && avcodec_parameters_to_context(context, storage->parameters) >= 0)
+    {
+      context->pkt_timebase = storage->timeBase;
+      if (avcodec_open2(context, codec, NULL) >= 0) return self;
+    }
+  RELEASE(self);
+  return nil;
+}
+
+- (NSArray *) decodeSample: (GSAVSampleBuffer *)sample timeRange: (CMTimeRange *)range
+{
+  GSAVSampleStorage *storage = [sample _storage];
+  AVSubtitle sub = {0};
+  int got = 0;
+  NSMutableArray *events = nil;
+  if (!storage || !storage->packet) return nil;
+  int result = avcodec_decode_subtitle2(_context, &sub, &got, storage->packet);
+  // The packet closing a caption can arrive seconds after it was displayed.
+  if (result >= 0 && got && sub.pts != AV_NOPTS_VALUE
+      && sub.end_display_time > sub.start_display_time)
+    {
+      AVRational ms = {1, 1000};
+      int64_t start = av_rescale_q(sub.pts, AV_TIME_BASE_Q, ms);
+      *range = CMTimeRangeMake(GSAVTime(start + sub.start_display_time, ms),
+        GSAVTime(sub.end_display_time - sub.start_display_time, ms));
+      events = [NSMutableArray array];
+      for (unsigned i = 0; i < sub.num_rects; i++)
+        {
+          const char *ass = sub.rects[i]->ass;
+          NSString *event = ass ? [NSString stringWithUTF8String: ass] : nil;
+          if (event) [events addObject: event];
+        }
+    }
+  avsubtitle_free(&sub);
+  return events;
+}
+
+- (void) dealloc
+{
+  AVCodecContext *context = _context;
+  avcodec_free_context(&context);
+  DEALLOC
+}
+@end
+
 typedef struct
 {
   AVFormatContext *format;

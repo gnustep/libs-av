@@ -18,9 +18,14 @@ playback; the slider seeks when released. Playback starts automatically when
 a file opens. At the end, Play restarts it. Resizing preserves aspect ratio.
 
 The player displays the first supported embedded text track automatically.
-Use **Open Subtitles…** to replace it with a local UTF-8 SRT or WebVTT file.
-**Toggle Subtitles** hides or shows the current cues. Opening another video
-resets the subtitle selection.
+Choose **Embedded 1**, **Embedded 2**, and so on beside **Subtitles** to
+switch tracks. Choose **Open Subtitles…** to load a local UTF-8 SRT or WebVTT
+file. You can switch back and forth between **External file** and the embedded
+tracks. The checkbox and **Toggle Subtitles** only hide or show the selected
+track. The checkbox stays disabled until a readable track is loaded.
+
+Embedded EIA-608 closed captions and ASS dialogue are displayed as plain text. Bitmap subtitles are unsupported.
+Opening another video resets the selection.
 
 The framework needs its FFmpeg media backend (libavformat, libavcodec,
 libavutil, libswscale, and libswresample). The example additionally needs

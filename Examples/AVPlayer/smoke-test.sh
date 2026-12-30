@@ -12,3 +12,14 @@ SDL_AUDIODRIVER=dummy PLAYER_SNAPSHOT="$example_tmp/frame.png" \
   timeout 30s xvfb-run -a "$example_dir/run-av-player.sh" \
   "$example_tmp/clip.mp4" --smoke --check-subtitles
 test -s "$example_tmp/frame.png"
+
+printf '1\n00:00:00,200 --> 00:00:02,500\n<i>Second, embedded</i>\n' > "$example_tmp/second.srt"
+printf '1\n00:00:00,200 --> 00:00:02,500\nExternal\n' > "$example_tmp/external.srt"
+ffmpeg -v error -i "$example_tmp/clip.mp4" -i "$example_tmp/sub.srt" \
+  -i "$example_tmp/second.srt" -map 0:v -map 1:s -map 2:s -c:v copy \
+  -c:s ass "$example_tmp/tracks.mkv" -map 0:v -c:v copy "$example_tmp/bare.mp4"
+PLAYER_TEST_SUBTITLE="$example_tmp/external.srt" \
+  timeout 30s xvfb-run -a "$example_dir/run-av-player.sh" \
+  "$example_tmp/tracks.mkv" --smoke --check-subtitles
+timeout 30s xvfb-run -a "$example_dir/run-av-player.sh" \
+  "$example_tmp/bare.mp4" --smoke --check-no-subtitles

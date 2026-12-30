@@ -247,6 +247,16 @@ testPlayback(AVAsset *asset, NSURL *dir)
   assert(![[text stringsAtTime: CMTimeMake(7, 10)] count]);
   assert(![[text stringsAtTime: kCMTimeInvalid] count]);
   [layer setPlayer: nil];
+
+  AVPlayerItem *captioned = [AVPlayerItem playerItemWithURL:
+    [dir URLByAppendingPathComponent: @"cc.mov"]];
+  [captioned addOutput: AUTORELEASE([AVPlayerItemLegibleOutput new])];
+  assert(![[captioned subtitleStringsAtTime: CMTimeMake(999, 1000)] count]);
+  assert([[[captioned subtitleStringsAtTime: CMTimeMake(1, 1)] firstObject]
+    isEqual: @"HI"]);
+  assert([[[captioned subtitleStringsAtTime: CMTimeMake(2999, 1000)] firstObject]
+    isEqual: @"HI"]);
+  assert(![[captioned subtitleStringsAtTime: CMTimeMake(3, 1)] count]);
 }
 
 int
