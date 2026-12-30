@@ -54,6 +54,10 @@ typedef enum
  */
 - (AVAsset *) asset;
 - (CMTime) duration;
+/** GNUstep extension. Text for display from all attached legible outputs
+ * that do not suppress player rendering. */
+- (NSArray *) subtitleStringsAtTime: (CMTime)time;
+
 - (NSArray *) outputs;
 - (void) addOutput: (AVPlayerItemOutput *)output;
 - (void) removeOutput: (AVPlayerItemOutput *)output;

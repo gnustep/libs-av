@@ -16,7 +16,7 @@
 
 - (AVRenderedCaptionImage *) captionAtTime: (CMTime)time
 {
-  NSString *text = [[self stringsAtTime: time] componentsJoinedByString: @" "];
+  NSString *text = [[self stringsAtTime: time] componentsJoinedByString: @"\n"];
   return [text length] ? AUTORELEASE([[AVRenderedCaptionImage alloc]
                            initWithText: text
                               timeRange: CMTimeRangeMake(time, CMTimeMake(1, 30))])

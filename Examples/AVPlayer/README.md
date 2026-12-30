@@ -17,6 +17,11 @@ Run without a filename to use the **Open…** button. **Play/Pause** controls
 playback; the slider seeks when released. Playback starts automatically when
 a file opens. At the end, Play restarts it. Resizing preserves aspect ratio.
 
+The player displays the first supported embedded text track automatically.
+Use **Open Subtitles…** to replace it with a local UTF-8 SRT or WebVTT file.
+**Toggle Subtitles** hides or shows the current cues. Opening another video
+resets the subtitle selection.
+
 The framework needs its FFmpeg media backend (libavformat, libavcodec,
 libavutil, libswscale, and libswresample). The example additionally needs
 GNUstep GUI and an installed GUI backend. The framework detects SDL2 with pkg-config at
@@ -27,8 +32,8 @@ installation is unnecessary.
 This is an instructional player for local files with a known duration. It
 plays the first video and audio tracks. Decoding and seeking run on the UI
 thread, so large files and slow codecs can briefly block controls. Playback follows consumed SDL audio samples when available and
-uses a monotonic clock for silent video. Subtitles, rotation metadata, HDR,
-network streaming, and track selection are not implemented.
+uses a monotonic clock for silent video. Rotation metadata, HDR,
+network streaming, and audio/video track selection are not implemented.
 
 With ffmpeg and Xvfb available, run the GUI smoke test:
 

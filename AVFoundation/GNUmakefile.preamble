@@ -54,6 +54,10 @@ endif
 ifneq ($(shell pkg-config --libs cairo 2>/dev/null),)
 ADDITIONAL_OBJCFLAGS += $(shell pkg-config --cflags cairo) -DAVFOUNDATION_HAVE_CAIRO=1
 AVFoundation_LIBRARIES_DEPEND_UPON += $(shell pkg-config --libs cairo)
+ifneq ($(shell pkg-config --libs pangocairo 2>/dev/null),)
+ADDITIONAL_OBJCFLAGS += $(shell pkg-config --cflags pangocairo) -DAVFOUNDATION_HAVE_PANGO=1
+AVFoundation_LIBRARIES_DEPEND_UPON += $(shell pkg-config --libs pangocairo)
+endif
 endif
 ifneq ($(shell pkg-config --libs x11 2>/dev/null),)
 ADDITIONAL_OBJCFLAGS += $(shell pkg-config --cflags x11) -DAVFOUNDATION_HAVE_X11=1

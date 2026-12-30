@@ -256,9 +256,39 @@ video tracks, pause, seek, positive rates and end notifications.
 `AVQueuePlayer` advances automatically. Video can play silently without
 SDL2. Decoding and seeking run on the caller's run loop and may block
 briefly. Rate changes affect pitch. `AVPlayerLayer` exposes the
-current RGB frame through `copyCurrentSampleBuffer`. Attach a legible output
-to read embedded text cues or a metadata output to query timed ID3 events.
+current RGB frame through `copyCurrentSampleBuffer`. Attach a metadata output
+to query timed ID3 events.
 Network streams and CoreVideo pixel buffers remain unsupported.
+
+### Subtitles
+
+Attach an `AVPlayerItemLegibleOutput` to opt into subtitles for an item.
+Attachment synchronously reads the first supported embedded text track.
+Local UTF-8 SubRip, WebVTT, MOV text and plain text packets are supported.
+Bitmap subtitles and styled text rendering are unsupported.
+
+```objc
+AVPlayerItemLegibleOutput *subtitles = [AVPlayerItemLegibleOutput new];
+[item addOutput: subtitles];
+NSArray *lines = [item subtitleStringsAtTime: [player currentTime]];
+// Use lines for custom drawing, or let AVPlayerLayer draw the text.
+[subtitles release];  // The item retains its outputs.
+```
+
+To use a separate SRT or WebVTT file, call
+`[subtitles loadCuesFromAsset: [AVAsset assetWithURL: fileURL]]`.
+To choose another embedded track, pass a track from
+`[asset tracksWithMediaType: AVMediaTypeText]` to
+`[subtitles loadCuesFromAsset: asset track: track]`.
+Both calls return `NO` on failure and preserve the previous cues.
+Explicit cues can also be loaded before attaching the output.
+
+`setSuppressesPlayerRendering:YES` hides the output from the layer and
+`subtitleStringsAtTime:` while keeping `stringsAtTime:` available.
+Layer rendering requires Cairo. Optional PangoCairo adds automatic line
+wrapping and text shaping. Raw video outputs always return clean frames.
+The [AVPlayer example](Examples/AVPlayer/README.md) draws subtitles using
+AppKit and works without Cairo.
 
 ### Recording and capture
 

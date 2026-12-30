@@ -10,9 +10,11 @@
 @interface VideoView : NSView
 {
   NSImage *_image;
+  NSString *_subtitle;
 }
 
 - (void) showSample: (GSAVSampleBuffer *)sample;
+- (void) setSubtitle: (NSString *)text;
 
 @end
 
@@ -43,6 +45,15 @@
   [self setNeedsDisplay: YES];
 }
 
+- (void) setSubtitle: (NSString *)text
+{
+  if (![_subtitle isEqualToString: text])
+    {
+      ASSIGNCOPY(_subtitle, text);
+      [self setNeedsDisplay: YES];
+    }
+}
+
 - (void) drawRect: (NSRect)rect
 {
   NSRect bounds = [self bounds];
@@ -58,11 +69,31 @@
       target.origin.y = (bounds.size.height - target.size.height) / 2;
       [_image drawInRect: target fromRect: NSZeroRect
         operation: NSCompositeSourceOver fraction: 1.0];
+      if ([_subtitle length])
+        {
+          NSMutableParagraphStyle *style = AUTORELEASE([NSMutableParagraphStyle new]);
+          [style setAlignment: NSCenterTextAlignment];
+          CGFloat size = MAX(12, target.size.height / 20);
+          NSDictionary *attributes = @{
+            NSFontAttributeName: [NSFont boldSystemFontOfSize: size],
+            NSForegroundColorAttributeName: [NSColor whiteColor],
+            NSParagraphStyleAttributeName: style
+          };
+          NSRect box = NSInsetRect(target, target.size.width * 0.05,
+                                   target.size.height * 0.05);
+          NSRect text = [_subtitle boundingRectWithSize: box.size
+            options: NSStringDrawingUsesLineFragmentOrigin attributes: attributes];
+          box.size.height = MIN(box.size.height, ceil(text.size.height));
+          [[NSColor colorWithCalibratedWhite: 0 alpha: 0.8] set];
+          NSRectFillUsingOperation(NSInsetRect(box, -4, -3), NSCompositeSourceOver);
+          [_subtitle drawInRect: box withAttributes: attributes];
+        }
     }
 }
 
 - (void) dealloc
 {
+  DESTROY(_subtitle);
   DESTROY(_image);
   DEALLOC;
 }
@@ -80,6 +111,7 @@
   NSString *_pendingPath;
   AVPlayer *_player;
   AVPlayerItemVideoOutput *_output;
+  AVPlayerItemLegibleOutput *_subtitles;
   double _duration;
   NSUInteger _frames;
 }
@@ -116,6 +148,10 @@
           keyEquivalent: @"o"];
   [menu addItemWithTitle: @"Play/Pause" action: @selector(toggle:)
           keyEquivalent: @"p"];
+  [menu addItemWithTitle: @"Open Subtitles…" action: @selector(openSubtitles:)
+          keyEquivalent: @"s"];
+  [menu addItemWithTitle: @"Toggle Subtitles" action: @selector(toggleSubtitles:)
+          keyEquivalent: @"t"];
   [menu addItemWithTitle: @"Quit" action: @selector(terminate:)
           keyEquivalent: @"q"];
   [NSApp setMainMenu: menu];
@@ -179,6 +215,8 @@
   AVPlayerItem *item = [AVPlayerItem playerItemWithURL:
     [NSURL fileURLWithPath: path]];
   [_player replaceCurrentItemWithPlayerItem: nil];
+  DESTROY(_subtitles);
+  [_view setSubtitle: @""];
   _duration = CMTimeGetSeconds([item duration]);
   if (_duration <= 0 ||
       ![[[item asset] tracksWithMediaType: AVMediaTypeVideo] count])
@@ -189,6 +227,8 @@
       return NO;
     }
   [item addOutput: _output];
+  _subtitles = [AVPlayerItemLegibleOutput new];
+  [item addOutput: _subtitles];
   [_player replaceCurrentItemWithPlayerItem: item];
   [_seek setMaxValue: _duration];
   [_window setTitle: [path lastPathComponent]];
@@ -207,6 +247,28 @@
   [panel setAllowsMultipleSelection: NO];
   if ([panel runModal] == NSOKButton)
     [self loadPath: [panel filename]];
+}
+
+- (void) openSubtitles: (id)sender
+{
+  if (!_subtitles) return;
+  NSOpenPanel *panel = [NSOpenPanel openPanel];
+  BOOL resume = [_player rate] != 0;
+  [_player pause];
+  if ([panel runModalForTypes: @[@"srt", @"vtt"]] == NSOKButton)
+    {
+      NSURL *url = [NSURL fileURLWithPath: [panel filename]];
+      if ([_subtitles loadCuesFromAsset: [AVAsset assetWithURL: url]])
+        [_subtitles setSuppressesPlayerRendering: NO];
+      else
+        NSRunAlertPanel(@"Subtitles", @"No readable text cues found.", @"OK", nil, nil);
+    }
+  if (resume) [_player play];
+}
+
+- (void) toggleSubtitles: (id)sender
+{
+  [_subtitles setSuppressesPlayerRendering: ![_subtitles suppressesPlayerRendering]];
 }
 
 - (void) toggle: (id)sender
@@ -242,6 +304,8 @@
       [_seek setEnabled: NO];
       return;
     }
+  [_view setSubtitle: [[[_player currentItem] subtitleStringsAtTime: time]
+    componentsJoinedByString: @"\n"]];
   if ([_output hasNewPixelBufferForItemTime: time])
     {
       GSAVSampleBuffer *sample = [_output copySampleBufferForItemTime: time
@@ -273,6 +337,16 @@
   [self seek: _seek];
   if (fabs(CMTimeGetSeconds([_player currentTime]) - _duration / 2) > 0.01
       || _frames == beforeSeek) exit(4);
+  if ([[[NSProcessInfo processInfo] arguments] containsObject: @"--check-subtitles"])
+    {
+      AVPlayerItem *item = [_player currentItem];
+      CMTime time = [_player currentTime];
+      if (![[[item subtitleStringsAtTime: time] firstObject]
+            isEqual: @"First line\nSecond line"]) exit(7);
+      [self toggleSubtitles: nil];
+      if ([[item subtitleStringsAtTime: time] count]) exit(8);
+      [self toggleSubtitles: nil];
+    }
   [self toggle: nil];
   if (![_player rate]) exit(5);
   [_view display];
@@ -303,6 +377,7 @@
   [_timer invalidate];
   DESTROY(_timer);
   DESTROY(_player);
+  DESTROY(_subtitles);
   DESTROY(_output);
   DESTROY(_pendingPath);
   DESTROY(_view);

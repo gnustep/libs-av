@@ -11,7 +11,6 @@
 #import "AVAssetReaderTrackOutput.h"
 #import "AVMediaFormat.h"
 #import "AVMutableMetadataItem.h"
-#import "AVAssetReaderOutputMetadataAdaptor.h"
 #import <AVFoundation/AVPlayerItemLegibleOutput.h>
 #import <AVFoundation/AVMetadataItem.h>
 #import <AVFoundation/AVTimedMetadataGroup.h>
@@ -21,14 +20,38 @@
 @implementation AVPlayerItemLegibleOutput
 @synthesize cues = _cues;
 
+- (void) setCues: (NSArray *)cues
+{
+  ASSIGNCOPY(_cues, cues);
+  _automaticCues = NO;
+}
+
+- (void) _attachToAsset: (AVAsset *)asset
+{
+  if (!_cues || _automaticCues)
+    {
+      DESTROY(_cues);
+      [self loadCuesFromAsset: asset];
+      _automaticCues = YES;
+    }
+}
+
 - (NSArray *) stringsAtTime: (CMTime)time
 {
   NSMutableArray *strings = [NSMutableArray array];
+  if (!AVTimeIsNumeric(time))
+    return strings;
   for (AVTimedMetadataGroup *cue in _cues)
     {
       CMTimeRange range = [cue timeRange];
-      double t = CMTimeGetSeconds(time) - CMTimeGetSeconds(range.start);
-      if (t >= 0 && t < CMTimeGetSeconds(range.duration))
+      if (!AVTimeIsNumeric(range.start) || !AVTimeIsNumeric(range.duration))
+        continue;
+      // Subtract in integer ticks before converting to seconds so that
+      // an exact end time never rounds back into the cue.
+      int64_t elapsed = (int64_t)time.value * range.start.timescale
+        - (int64_t)range.start.value * time.timescale;
+      int64_t scale = (int64_t)time.timescale * range.start.timescale;
+      if (elapsed >= 0 && (double)elapsed / scale < CMTimeGetSeconds(range.duration))
         for (AVMetadataItem *item in [cue items])
           if ([[item value] isKindOfClass: [NSString class]])
             [strings addObject: [item value]];
@@ -38,8 +61,16 @@
 
 - (BOOL) loadCuesFromAsset: (AVAsset *)asset
 {
-  AVAssetTrack *track = [[asset tracksWithMediaType: AVMediaTypeText] firstObject];
-  if (!track)
+  for (AVAssetTrack *track in [asset tracksWithMediaType: AVMediaTypeText])
+    if ([self loadCuesFromAsset: asset track: track])
+      return YES;
+  return NO;
+}
+
+- (BOOL) loadCuesFromAsset: (AVAsset *)asset track: (AVAssetTrack *)track
+{
+  if (!asset || !track || [[asset tracksWithMediaType: AVMediaTypeText]
+        indexOfObjectIdenticalTo: track] == NSNotFound)
     return NO;
   AVAssetReader *reader = [AVAssetReader assetReaderWithAsset: asset error: NULL];
   if (!reader)
@@ -68,12 +99,17 @@
           }
         else if (![format isEqual: @"subrip"] && ![format isEqual: @"webvtt"]
                  && ![format isEqual: @"text"])
-          data = nil;
+          {
+            RELEASE(sample);
+            [reader cancelReading];
+            return NO;
+          }
         NSString *text = data ? AUTORELEASE([[NSString alloc]
                                   initWithData: data
                                       encoding: NSUTF8StringEncoding])
                               : nil;
-        if ([text length])
+        if ([text length] && AVTimeIsNumeric([sample presentationTimeStamp])
+            && AVTimeIsNumeric([sample duration]) && [sample duration].value > 0)
           {
             AVMutableMetadataItem *item
               = AUTORELEASE([AVMutableMetadataItem new]);
@@ -89,9 +125,9 @@
         RELEASE(sample);
       }
     }
-  if ([reader status] != AVAssetReaderStatusCompleted)
+  if ([reader status] != AVAssetReaderStatusCompleted || ![groups count])
     return NO;
-  ASSIGNCOPY(_cues, groups);
+  [self setCues: groups];
   return YES;
 }
 

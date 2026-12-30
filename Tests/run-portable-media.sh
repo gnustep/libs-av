@@ -6,11 +6,12 @@ test_build=$(mktemp -d)
 trap 'rm -rf "$test_build"' EXIT HUP INT TERM
 test_library="$test_root/AVFoundation/AVFoundation.framework/Versions/0"
 printf '1\n00:00:00,100 --> 00:00:00,800\nCaption\n' > "$test_build/sub.srt"
+printf 'WEBVTT\n\n00:00:00.100 --> 00:00:00.300\nCafé\nLine two\n\n00:00:00.200 --> 00:00:00.700\nOverlap\n' > "$test_build/sub.vtt"
 ffmpeg -v error -f lavfi -i color=red:size=64x48:rate=10:duration=1 \
   -f lavfi -i color=blue:size=64x48:rate=10:duration=1 \
   -f lavfi -i anullsrc=r=48000:cl=mono:d=1 \
   -f lavfi -i anullsrc=r=44100:cl=stereo:d=1 \
-  -i "$test_build/sub.srt" -map 0 -map 1 -map 2 -map 3 -map 4 -c:s srt -c:v ffv1 -c:a pcm_s16le "$test_build/input.mkv"
+  -i "$test_build/sub.srt" -i "$test_build/sub.vtt" -map 0 -map 1 -map 2 -map 3 -map 4 -map 5 -c:s srt -c:v ffv1 -c:a pcm_s16le "$test_build/input.mkv"
 ${CC:-clang} $(gnustep-config --objc-flags) -I"$test_root" \
   "$test_root/Tests/portable-media.m" -o "$test_build/portable-media" \
   -L"$test_library" -Wl,-rpath,"$test_library" -lAVFoundation \

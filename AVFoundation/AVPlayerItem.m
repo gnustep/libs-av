@@ -13,6 +13,10 @@
 #import "AVPlayerItemMetadataOutput.h"
 #import "AVMediaFormat.h"
 
+@interface AVPlayerItemLegibleOutput (Attachment)
+- (void) _attachToAsset: (AVAsset *)asset;
+@end
+
 @implementation AVPlayerItem
 
 + (id) playerItemWithAsset: (AVAsset *)asset
@@ -66,6 +70,17 @@
   return [_asset duration];
 }
 
+- (NSArray *) subtitleStringsAtTime: (CMTime)time
+{
+  NSMutableArray *strings = [NSMutableArray array];
+  for (AVPlayerItemOutput *output in _outputs)
+    if ([output isKindOfClass: [AVPlayerItemLegibleOutput class]]
+        && ![output suppressesPlayerRendering])
+      [strings addObjectsFromArray:
+        [(AVPlayerItemLegibleOutput *)output stringsAtTime: time]];
+  return strings;
+}
+
 - (NSArray *) outputs
 {
   return AUTORELEASE([_outputs copy]);
@@ -75,7 +90,7 @@
 {
   if (!output || [_outputs containsObject: output]) return;
   if ([output isKindOfClass: [AVPlayerItemLegibleOutput class]])
-    [(AVPlayerItemLegibleOutput *)output loadCuesFromAsset: _asset];
+    [(AVPlayerItemLegibleOutput *)output _attachToAsset: _asset];
   if ([output isKindOfClass: [AVPlayerItemMetadataOutput class]])
     [(AVPlayerItemMetadataOutput *)output loadMetadataFromAsset: _asset];
   [_outputs addObject: output];

@@ -28,6 +28,9 @@
 
 - (void) setPlayer: (AVPlayer *)player;
 
+/** Returns a retained RGB24 frame. With Cairo, the layer composites active
+ * subtitles from the item's attached legible outputs onto the frame.
+ * Use AVPlayerVideoOutput for the original video pixels. */
 - (GSAVSampleBuffer *) copyCurrentSampleBuffer;
 
 - (BOOL) isReadyForDisplay;

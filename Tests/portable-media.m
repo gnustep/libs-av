@@ -168,7 +168,7 @@ testScreen(void)
 }
 
 static void
-testPlayback(AVAsset *asset)
+testPlayback(AVAsset *asset, NSURL *dir)
 {
   AVQueuePlayer *player = [AVQueuePlayer queuePlayerWithItems: nil];
   AVPlayerLooper *looper = [AVPlayerLooper
@@ -194,6 +194,58 @@ testPlayback(AVAsset *asset)
     runUntilDate: [NSDate dateWithTimeIntervalSinceNow: 0.25]];
   assert([layer isReadyForDisplay]);
   [player pause];
+  AVPlayerItem *item = [player currentItem];
+  AVPlayerItemVideoOutput *raw = AUTORELEASE([AVPlayerItemVideoOutput new]);
+  [item addOutput: raw];
+  CMTime middle = CMTimeMake(1, 2);
+  [player seekToTime: middle];
+  GSAVSampleBuffer *shown = [layer copyCurrentSampleBuffer];
+  assert(shown && [[item subtitleStringsAtTime: middle] count] == 1);
+  [text setSuppressesPlayerRendering: YES];
+  assert(![[item subtitleStringsAtTime: middle] count]);
+  assert([[text stringsAtTime: middle] count] == 1);
+  GSAVSampleBuffer *hidden = [layer copyCurrentSampleBuffer];
+  assert(hidden && [hidden width] == [shown width]);
+  GSAVSampleBuffer *original = [raw copySampleBufferForItemTime: middle
+                                             itemTimeForDisplay: NULL];
+  assert([[original data] isEqual: [hidden data]]);
+  assert(CMTimeGetSeconds([original presentationTimeStamp])
+         == CMTimeGetSeconds([shown presentationTimeStamp]));
+  if (getenv("TEST_CAPTIONS"))
+    assert(![[shown data] isEqual: [hidden data]]);
+  else
+    assert([[shown data] isEqual: [hidden data]]);
+  RELEASE(original);
+  [item removeOutput: raw];
+  RELEASE(shown);
+  RELEASE(hidden);
+  [text setSuppressesPlayerRendering: NO];
+  [player seekToTime: kCMTimeZero];
+  assert(![[item subtitleStringsAtTime: [player currentTime]] count]);
+  [item removeOutput: text];
+  AVPlayerItem *silent = [AVPlayerItem playerItemWithURL:
+    [dir URLByAppendingPathComponent: @"movie.mp4"]];
+  [silent addOutput: text];
+  assert(![[text cues] count]);
+  [silent removeOutput: text];
+  [item addOutput: text];
+  NSArray *tracks = [asset tracksWithMediaType: AVMediaTypeText];
+  assert([tracks count] == 2);
+  assert([text loadCuesFromAsset: asset track: [tracks lastObject]]);
+  assert([[[item subtitleStringsAtTime: middle] firstObject] isEqual: @"Overlap"]);
+  [item removeOutput: text];
+  assert(![[item subtitleStringsAtTime: middle] count]);
+
+  AVAsset *sidecar = [AVAsset assetWithURL: [dir URLByAppendingPathComponent: @"sub.vtt"]];
+  assert([text loadCuesFromAsset: sidecar]);
+  assert(![text loadCuesFromAsset: sidecar track: [tracks firstObject]]);
+  [item addOutput: text];
+  assert([[[text stringsAtTime: CMTimeMake(1, 10)] firstObject]
+    isEqual: @"Café\nLine two"]);
+  assert([[text stringsAtTime: CMTimeMake(2, 10)] count] == 2);
+  assert([[text stringsAtTime: CMTimeMake(3, 10)] count] == 1);
+  assert(![[text stringsAtTime: CMTimeMake(7, 10)] count]);
+  assert(![[text stringsAtTime: kCMTimeInvalid] count]);
   [layer setPlayer: nil];
 }
 
@@ -218,7 +270,7 @@ main(int argc, char **argv)
       assert([[caption image] width] > 0);
       RELEASE(caption);
     }
-  testPlayback(asset);
+  testPlayback(asset, dir);
   NSLog(
     @"PASS: multi-track reader, capture, sample buffers, looping and display");
   RELEASE(pool);

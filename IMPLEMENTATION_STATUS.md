@@ -207,9 +207,11 @@ are listed in `Tests/portable-backends.txt`.
   commands to participating players. Synchronized layers expose item time.
 - Player layers and video outputs expose the latest decoded RGB sample.
   They do not create a native window or Core Animation layer. Item outputs
-  read the first embedded plain-text, SubRip, WebVTT or MOV text track and
-  timed ID3 track synchronously when attached. Metadata collectors filter
-  common metadata by key. Cairo can rasterize a single line of caption text.
+  read embedded plain-text, SubRip, WebVTT or MOV text cues and timed ID3
+  synchronously when attached. Legible outputs also accept a specific text
+  track or a local subtitle asset. Cairo composites multiline subtitles on
+  player layer frames. Optional PangoCairo adds wrapping and shaping.
+  Metadata collectors filter common metadata by key.
 - Sample requests and batches use synchronous local FFmpeg decoding.
   Sample display and video renderers support immediate presentation or
   timestamp-based frame selection on the synchronizer's run loop. SDL2
